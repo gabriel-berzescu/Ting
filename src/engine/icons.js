@@ -396,3 +396,55 @@ registerIcon('moon', (c) => {
   pen(c, 2, PAL.gold);
   c.stroke();
 });
+
+// the Circle's gestures (acts three and four)
+registerIcon('hold', (c, t = 0) => {
+  // press, and stay
+  c.strokeStyle = PAL.gold;
+  c.lineWidth = 3;
+  c.beginPath();
+  c.arc(0, 0, 10, 0, TAU);
+  c.stroke();
+  c.strokeStyle = PAL.ink;
+  c.lineWidth = 4;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.arc(0, 0, 22, -Math.PI / 2, -Math.PI / 2 + TAU * ((t * 0.5) % 1));
+  c.stroke();
+});
+registerIcon('tune', (c, t = 0) => {
+  // five lines, and a ring sliding between them
+  c.strokeStyle = PAL.inkSoft;
+  c.lineWidth = 1.6;
+  for (let i = -2; i <= 2; i++) {
+    c.beginPath();
+    c.moveTo(-26, i * 10);
+    c.lineTo(26, i * 10);
+    c.stroke();
+  }
+  const y = Math.sin(t * 2) * 20;
+  c.strokeStyle = PAL.ink;
+  c.lineWidth = 3.4;
+  c.beginPath();
+  c.arc(0, y, 8, 0, TAU);
+  c.stroke();
+});
+registerIcon('home', (c) => {
+  // the hut: a roof, a wall, a lit window
+  c.fillStyle = PAL.paperLight;
+  c.fillRect(-18, -4, 36, 28);
+  c.strokeStyle = PAL.ink;
+  c.lineWidth = 3;
+  c.lineJoin = 'round';
+  c.strokeRect(-18, -4, 36, 28);
+  c.fillStyle = PAL.umber;
+  c.beginPath();
+  c.moveTo(-28, -2);
+  c.lineTo(0, -26);
+  c.lineTo(28, -2);
+  c.closePath();
+  c.fill();
+  c.stroke();
+  c.fillStyle = PAL.gamboge;
+  c.fillRect(-6, 6, 12, 12);
+});
