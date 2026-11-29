@@ -164,7 +164,7 @@ function speak(k, out, t, Pz, U, base, o = {}) {
   } else {
     for (let i = 0; i < nv; i++) {
       const os = k.osc(Pz.wave, base, t, end);
-      os.detune.value = nv > 1 ? (i - (nv - 1) / 2) * 15 + R.r(-3, 3) : 0;
+      os.detune.value = nv > 1 ? (i - (nv - 1) / 2) * 9 + R.r(-2, 2) : 0;
       os.connect(src);
       oscs.push(os);
       if (Pz.wave2) {
@@ -426,15 +426,15 @@ export function tchack(k, out, t, pitch = 1, noisy = false, a = 1, len = 1) {
   const g = k.gain(0);
   line(g.gain, t, [[0, 0], [0.006, a * 0.6], [d * 0.5, a * 0.5], [d - 0.014, a * 0.36], [d, 0]]);
   const mix = k.gain(1);
-  // windpipe: a 9 cm tube closed at the syrinx, about 950 and 2850 Hz; the beak's cavity opens from 1.3 to 2.1 kHz and back
-  const beak = k.filter('bandpass', 1300, 3.5);
-  beak.frequency.setValueAtTime(1300, t);
-  beak.frequency.linearRampToValueAtTime(2100, t + 0.045 * len);
-  beak.frequency.setValueAtTime(2100, t + d * 0.73);
-  beak.frequency.linearRampToValueAtTime(1500, t + d);
+  // windpipe: a 9 cm tube closed at the syrinx, about 950 and 2850 Hz; the beak's cavity opens from 1.25 to 1.95 kHz and back
+  const beak = k.filter('bandpass', 1250, 3.5);
+  beak.frequency.setValueAtTime(1250, t);
+  beak.frequency.linearRampToValueAtTime(1950, t + 0.045 * len);
+  beak.frequency.setValueAtTime(1950, t + d * 0.73);
+  beak.frequency.linearRampToValueAtTime(1450, t + d);
   src.connect(beak).connect(k.gain(1)).connect(mix);
   src.connect(k.filter('bandpass', 950, 4)).connect(k.gain(0.55)).connect(mix);
-  src.connect(k.filter('bandpass', 2850, 5)).connect(k.gain(0.3)).connect(mix);
+  src.connect(k.filter('bandpass', 2850, 5)).connect(k.gain(0.22)).connect(mix);
   mix.connect(g).connect(out);
   // "tch": the air before the note, and more of it through the rough ending
   burst(k, out, t - 0.012, { f: 3000, q: 1.2, a: 0.1 * a, attack: 0.006, d: 0.02 });
@@ -634,14 +634,14 @@ export function voiceMix(kind) {
 
 /**
  * Sing one held note in a kind's voice (for note() with a spirit's name: the great chord of scene 14).
- * The pitch is moved by octaves into the kind's own register. Returns the end time.
+ * The pitch is moved by octaves into the kind's own register (unless o.nofold). Returns the end time.
  */
 export function sing(k, out, t, kind, f, dur = 1.2, o = {}) {
   if (kind === 'jackdaw') return tchack(k, out, t + 0.02, fold(f, 709) / 709, false, 1, 1);
   if (kind === 'oriole') return orioleNote(k, out, t, fold(f, 1500), { dur: Math.min(dur, 0.6) });
   if (kind === 'cricket') return chirp(k, out, t, fold(f, 3300), 5, 0.4);
   const Pz = presetOf(kind);
-  const base = fold(f, Pz.f);
+  const base = o.nofold ? f : fold(f, Pz.f);
   const vow = Pz.vowels.includes('o') ? 'o' : Pz.vowels.includes('a') ? 'a' : Pz.vowels[0];
   const U = [{ on: Pz.on.includes('m') ? 'm' : '-', v: vow, p0: 0, p1: 0, d: dur / Pz.rate, gap: 0, a: o.vel ?? 0.9, att: Math.min(0.16, dur * 0.3), rel: Math.min(0.4, dur * 0.4) }];
   return speak(k, out, t + 0.02, { ...Pz, range: 1, bias: 0, fx: { ...Pz.fx, ring: null, knock: null, scrape: null, sniff: null, creak: null, drops: null } }, U, base);

@@ -59,7 +59,8 @@ export class Engine {
       this.lastAt[key] = now;
     }
     const t = now + this.lead + Math.max(0, o.delay || 0);
-    const out = k.out(t, { bus: 'sfx', x: o.x, gain: this._trim('sfx', key) * vol(o), send: o.send ?? send, dur: max });
+    const c = colour(o);
+    const out = k.out(t, { bus: 'sfx', x: o.x, gain: this._trim('sfx', key) * vol(o) * c.gain, send: (o.send ?? send) * c.send, dull: c.dull, dur: max });
     const end = fn(k, out, t, o);
     out._item.t = end + 0.3;
     return end - now;
@@ -75,8 +76,15 @@ export class Engine {
     }
     const mix = voiceMix(key);
     const t = now + this.lead + Math.max(0, o.delay || 0);
-    const out = k.out(t, { bus: 'voice', x: o.x, gain: this._trim('voice', key, this.trim.voiceDefault ?? 0) * dB(mix.lv) * vol(o), send: o.send ?? mix.send, dur: 6 });
-    const end = speak(k, out, t, key, mood, o);
+    const c = colour(o);
+    const out = k.out(t, { bus: 'voice', x: o.x, gain: dB(mix.lv) * vol(o) * c.gain, send: (o.send ?? mix.send) * c.send, dull: c.dull, dur: 6 });
+    // formants make some syllables jump out: each voice passes a soft ceiling of its own before it is placed
+    const pre = k.gain(this._trim('voice', key, this.trim.voiceDefault ?? 0));
+    const soft = k.ac.createWaveShaper();
+    soft.curve = k.softCurve();
+    pre.connect(soft).connect(out);
+    out._item.nodes.push(pre, soft);
+    const end = speak(k, pre, t, key, mood, o);
     out._item.t = end + 0.3;
     return end - now;
   }
@@ -110,7 +118,8 @@ export class Engine {
       send = mix.send + 0.1;
       trim = this._trim('voice', kind, this.trim.voiceDefault ?? 0) * dB(mix.lv - 3);
     }
-    const out = k.out(t, { dest, bus: 'sfx', x: o.x, gain: trim * gain * vol(o), send: o.send ?? send, dur: max });
+    const c = colour(o);
+    const out = k.out(t, { dest, bus: 'sfx', x: o.x, gain: trim * gain * vol(o) * c.gain, send: (o.send ?? send) * c.send, dull: c.dull, dur: max });
     let end = t;
     const srcs = k.scoped(() => {
       end = fn(k, out, t, f, o);
@@ -273,6 +282,22 @@ export class Engine {
   space(name, fade) {
     this.k.space(name, fade);
   }
+}
+
+/**
+ * Options any one-shot understands: soft (quieter, a little duller), far (quieter, duller, more of the room),
+ * muffled (heard through something: a low-pass), big (a little louder), small (a little quieter).
+ */
+function colour(o) {
+  let gain = 1;
+  let send = 1;
+  let dull = 0;
+  if (o.soft) (gain *= 0.5), (dull = 4200);
+  if (o.small) gain *= 0.7;
+  if (o.big || o.hard) gain *= 1.3;
+  if (o.far) (gain *= 0.4), (send *= 2.5), (dull = Math.min(dull || 9e9, 2400));
+  if (o.muffled) (gain *= 0.8), (dull = Math.min(dull || 9e9, 900));
+  return { gain, send, dull };
 }
 
 function vol(o) {

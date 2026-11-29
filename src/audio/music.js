@@ -17,14 +17,14 @@ import { step, stepOf } from './tuning.js';
  * registers by scale steps. exact: the Circle's way (no rubato, even lengths, mirrored shapes, just intonation).
  */
 export const MUSIC_MOODS = {
-  morning: { voices: { qin: 5, xiao: 2, bell: 1 }, unit: 0.62, lift: 0.3, gap: [3, 9], harm: 0.15, reg: 0 },
-  walk: { voices: { qin: 6, bell: 1, xiao: 1 }, unit: 0.46, lift: 0.1, gap: [2, 6], harm: 0.1, reg: 0, steady: 1 },
-  forest: { voices: { xiao: 4, bowl: 2, qin: 3 }, unit: 0.82, lift: -0.1, gap: [4, 11], harm: 0.25, reg: -2 },
-  height: { voices: { xiao: 4, bell: 3, qin: 1 }, unit: 0.92, lift: 0.2, gap: [5, 13], harm: 0.6, reg: 3 },
-  dusk: { voices: { qin: 5, bowl: 2, xiao: 2 }, unit: 0.78, lift: -0.4, gap: [4, 10], harm: 0.12, reg: -3 },
-  night: { voices: { bowl: 3, qin: 3, bell: 1 }, unit: 1.0, lift: -0.1, gap: [6, 15], harm: 0.7, reg: 0 },
-  void: { voices: { pure: 1 }, unit: 1.5, lift: 0, gap: [3, 9], harm: 0, reg: 0, exact: true },
-  home: { voices: { qin: 5, xiao: 3, bowl: 1, pure: 2 }, unit: 0.66, lift: 0.1, gap: [3, 8], harm: 0.2, reg: 0 },
+  morning: { voices: { qin: 5, xiao: 2, bell: 1 }, unit: 0.62, lift: 0.3, gap: [3, 15], harm: 0.15, reg: 0 },
+  walk: { voices: { qin: 6, bell: 1, xiao: 1 }, unit: 0.46, lift: 0.1, gap: [2, 10], harm: 0.1, reg: 0, steady: 1 },
+  forest: { voices: { xiao: 4, bowl: 2, qin: 3 }, unit: 0.82, lift: -0.1, gap: [4, 18], harm: 0.25, reg: -2 },
+  height: { voices: { xiao: 4, bell: 3, qin: 1 }, unit: 0.92, lift: 0.2, gap: [5, 20], harm: 0.6, reg: 3 },
+  dusk: { voices: { qin: 5, bowl: 2, xiao: 2 }, unit: 0.78, lift: -0.4, gap: [4, 16], harm: 0.12, reg: -3 },
+  night: { voices: { bowl: 3, qin: 3, bell: 1 }, unit: 1.0, lift: -0.1, gap: [6, 24], harm: 0.7, reg: 0 },
+  void: { voices: { pure: 1 }, unit: 1.5, lift: 0, gap: [3, 15], harm: 0, reg: 0, exact: true },
+  home: { voices: { qin: 5, xiao: 3, bowl: 1, pure: 2 }, unit: 0.66, lift: 0.1, gap: [3, 13], harm: 0.2, reg: 0 },
 };
 
 export function normSpec(spec) {

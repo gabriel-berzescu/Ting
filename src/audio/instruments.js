@@ -124,11 +124,11 @@ export function bowl(k, out, t, f, o = {}) {
 /** A drop falling into still water, on a pitch. */
 function drop(k, out, t, f, o = {}) {
   burst(k, out, t, { f: 2600, q: 1.5, a: 0.06, attack: 0.0005, d: 0.006 });
-  return bubble(k, out, t + 0.004, f, 0.6 * (o.vel ?? 1), 0.05);
+  return bubble(k, out, t + 0.004, f, 0.6 * (o.vel ?? 1), 0);
 }
 
 const via = (fn) => (k, out, t, f, o = {}) => fn(k, out, t, { ...o, hz: f });
-const voiced = (kind, dur) => (k, out, t, f, o = {}) => sing(k, out, t, kind, f, o.dur ?? dur, o);
+const voiced = (kind, dur) => (k, out, t, f, o = {}) => sing(k, out, t, kind, f, o.dur ?? dur, { ...o, nofold: true });
 
 /** name: [fn, home octave, tuning, longest s, target peak dBFS, send, how it is made] */
 export const NOTES = {

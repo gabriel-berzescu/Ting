@@ -142,7 +142,7 @@ function drip(k, out, t, o = {}) {
   const tuned = o.tone || o.hz;
   const f = tuned ? pitch(o, 'zhi', 2) : R.r(900, 1500);
   burst(k, out, t, { f: 2600, q: 1.5, a: 0.07, attack: 0.0005, d: 0.006 });
-  return bubble(k, out, t + 0.004, f, 0.6, tuned ? 0.06 : 0.45);
+  return bubble(k, out, t + 0.004, f, 0.6, tuned ? 0 : 0.45);
 }
 
 function plop(k, out, t, o = {}) {
@@ -179,7 +179,7 @@ function scoop(k, out, t, o = {}) {
  */
 function pourInto(k, out, t, o, rise) {
   const R = k.R;
-  const dur = clamp(o.dur ?? 1.2, 0.2, 8);
+  const dur = clamp(o.dur ?? (o.short ? 0.5 : 1.2), 0.2, 8);
   const end = t + dur + 0.25;
   const src = k.noise('white', t, end);
   const bp = k.filter('bandpass', 2300, 0.8);
@@ -337,7 +337,7 @@ function tap(k, out, t, o = {}) {
  */
 export function creak(k, out, t, o = {}) {
   const R = k.R;
-  const dur = clamp(o.dur ?? 0.6, 0.15, 4);
+  const dur = clamp(o.dur ?? 0.6, 0.15, 8);
   const p = o.pitch ?? 1;
   const end = t + dur + 0.1;
   const os = k.osc('sawtooth', 40, t, end);
@@ -388,6 +388,34 @@ function sweep(k, out, t, o = {}) {
   if (pan && !Number.isFinite(o.x)) {
     pan.setValueAtTime(-0.45, t);
     pan.linearRampToValueAtTime(0.45, t + dur);
+  }
+  return end;
+}
+
+/**
+ * A wet brush writing on paper: softer and darker than the sweep, with the small drag of bristles. One stroke by
+ * default (0.5 s); { dur } for a longer one, { strokes: n } for a whole character (strokes of uneven length, a lift
+ * between each), which lasts about 0.75 s per stroke.
+ */
+function brush(k, out, t, o = {}) {
+  const R = k.R;
+  const n = clamp(o.strokes ?? 1, 1, 12);
+  let at = t;
+  let end = t;
+  for (let i = 0; i < n; i++) {
+    const dur = clamp((o.dur ?? 0.5) * (n > 1 ? R.r(0.7, 1.5) : 1), 0.12, 6);
+    end = at + dur + 0.15;
+    const src = k.noise('pink', at, end);
+    const bp = k.filter('bandpass', 520, 0.8);
+    bp.frequency.setValueAtTime(R.r(380, 520), at);
+    bp.frequency.linearRampToValueAtTime(R.r(700, 950), at + dur * 0.4);
+    bp.frequency.linearRampToValueAtTime(R.r(420, 560), at + dur);
+    const g = k.gain(0);
+    line(g.gain, at, [[0, 0], [Math.min(0.06, dur * 0.3), 0.8], [dur * 0.6, 0.55], [dur, 0]]);
+    src.connect(bp).connect(wobble(k, at, end, { rate: 0.01, lp: 45, depth: 1.1 })).connect(g).connect(out);
+    // the wet tip touching down
+    burst(k, out, at, { kind: 'pink', type: 'lowpass', f: 420, q: 0.5, a: 0.12, attack: 0.004, d: 0.04 });
+    at += dur + R.r(0.12, 0.3);
   }
   return end;
 }
@@ -753,13 +781,14 @@ export const SFX = {
   plop: [plop, 0.7, -14, 0.15, 'one big low bubble (270 Hz, rising) and a small one after'],
   spout: [spout, 1.8, -14, 0.2, 'shishi-odoshi: trickle, tip, the hollow clack, water let go'],
   sweep: [sweep, 3.5, -17, 0.1, 'the scene change: grainy low noise swelling and thinning, a paper whisper above, moving left to right. { dur }'],
+  brush: [brush, 12, -20, 0.08, 'a wet brush on paper: a soft low band of grainy noise per stroke, a small touch-down. { dur } one stroke, { strokes: n } a whole character'],
   seal: [seal, 0.5, -13, 0.05, 'padded 118 Hz thump, a slap of low noise, a small sticky release'],
   tick: [tick, 0.2, -24, 0.03, 'soft wooden tick (820 Hz, 30 ms). Also what unknown names play'],
   pop: [pop, 0.3, -16, 0.08, 'a sine sweeping up 2.3x in 30 ms'],
   knock: [knock, 1.2, -11, 0.18, 'tuned bamboo: fundamental + odd harmonics (a stopped pipe), a dry wall click. { tone, octave, vel }'],
   clack: [clack, 1.2, -13, 0.25, 'untuned hollow bamboo on stone (the spout\'s knock alone)'],
   tap: [tap, 0.4, -15, 0.1, 'knuckles on wood: 190/437/890 Hz, damped'],
-  creak: [creak, 4.5, -18, 0.12, 'stick-slip: an uneven 35-110 Hz pulse train through three wood resonances. { dur, pitch }'],
+  creak: [creak, 8.5, -18, 0.12, 'stick-slip: an uneven 35-110 Hz pulse train through three wood resonances. { dur, pitch }'],
   whoosh: [whoosh, 3.5, -18, 0.12, 'a band of pink noise sweeping 380 to 2100 Hz. { dur }'],
   flap: [flap, 1.6, -17, 0.1, 'wing beats: low-passed noise puffs, slowing and fading. { n }'],
   flutter: [flutter, 7, -17, 0.15, 'a flock rising: many wing puffs scattered over { dur }'],

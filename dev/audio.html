@@ -53,7 +53,7 @@
   import { SFX } from '../src/audio/sfx.js';
   import { VOICE_SFX, voiceMix } from '../src/audio/voices.js';
   import { NOTES } from '../src/audio/instruments.js';
-  import { LAYERS } from '../src/audio/ambience.js';
+  import { LAYERS, SPARSE } from '../src/audio/ambience.js';
   import { STINGER_LEN } from '../src/audio/music.js';
   import { TRIM } from '../src/audio/levels.js';
   import { pitch } from '../src/audio/tuning.js';
@@ -268,14 +268,17 @@
     for (const [name, def] of Object.entries(all)) {
       const P = pitched[name];
       const defTone = { ting: 'zhi', knock: 'gong', chime: 'yu', pure: 'gong', whistle: 'zhi', bong: 'gong' }[name];
-      add('sfx', name, (e) => e.sfx(name, {}), { target: def[2], expect: defTone ? P[0](defTone) : undefined, after: name === 'whistle' ? 0.9 : name === 'pure' ? 0.3 : undefined, window: name === 'whistle' ? 16384 : undefined });
-      if (P) for (const t of P[1]) add('sfx+', name + ':' + t, (e) => e.sfx(name, { tone: t }), { expect: P[0](t), after: name === 'whistle' ? 0.9 : name === 'pure' ? 0.3 : undefined, window: name === 'whistle' ? 16384 : undefined });
+      add('sfx', name, (e) => e.sfx(name, {}), { target: def[2], expect: defTone ? P[0](defTone) : undefined, after: name === 'whistle' ? 0.9 : name === 'pure' ? 0.3 : name === 'drip' ? 0.006 : undefined, window: name === 'whistle' ? 16384 : name === 'drip' ? 4096 : undefined });
+      if (P) for (const t of P[1]) add('sfx+', name + ':' + t, (e) => e.sfx(name, { tone: t }), { expect: P[0](t), after: name === 'whistle' ? 0.9 : name === 'pure' ? 0.3 : name === 'drip' ? 0.006 : undefined, window: name === 'whistle' ? 16384 : name === 'drip' ? 4096 : undefined });
     }
     for (const on of ['wood', 'soft', 'wet']) add('sfx+', 'step:' + on, (e) => e.sfx('step', { on }));
     for (const lv of [1, 2, 3]) add('sfx+', 'hum:' + lv, (e) => e.sfx('hum', { level: lv }));
     add('sfx+', 'ting:perfect', (e) => e.sfx('ting', { tone: 'zhi', perfect: true }), { expect: freq('zhi', 2) });
     add('sfx+', 'ting:left', (e) => e.sfx('ting', { tone: 'zhi', x: 0 }));
     add('sfx+', 'pure:jue>valley', (e) => e.sfx('pure', { tone: 'jue', dur: 3, to: 'valley' }), { expect: freq('jue', 1, 'valley'), after: 2.75, window: 8192 });
+    add('sfx+', 'brush:character', (e) => e.sfx('brush', { strokes: 5 }));
+    add('sfx+', 'ting:far', (e) => e.sfx('ting', { far: true }));
+    add('sfx+', 'ting:muffled', (e) => e.sfx('ting', { muffled: true }));
     add('sfx+', '(unknown)', (e) => e.sfx('no-such-sound', {}));
     // voices
     for (const kind of [...NAMES.voices, 'a-new-spirit', 'teapot']) {
@@ -286,15 +289,15 @@
       const tones = name === 'qin' || name === 'xiao' || name === 'mushroom' || name === 'oriole' ? T : ['gong', 'zhi'];
       for (const t of tones) {
         const f = pitch({ tone: t }, 'gong', def[1], def[2]);
-        const slow = name === 'kettle' ? 0.9 : name === 'xiao' || name === 'mushroom' || name === 'pure' ? 0.5 : name === 'oriole' ? 0.08 : name === 'frog' ? 0.07 : undefined;
-        add('note', name + ':' + t, (e) => e.note(name, t, {}).dur, { target: def[4], expect: f, after: slow, window: name === 'oriole' || name === 'frog' ? 4096 : name === 'kettle' ? 16384 : undefined });
+        const slow = name === 'kettle' ? 0.9 : name === 'xiao' || name === 'mushroom' || name === 'pure' ? 0.5 : name === 'oriole' ? 0.08 : name === 'frog' ? 0.07 : name === 'drop' ? 0.006 : undefined;
+        add('note', name + ':' + t, (e) => e.note(name, t, {}).dur, { target: def[4], expect: f, after: slow, window: name === 'oriole' || name === 'frog' || name === 'drop' ? 4096 : name === 'kettle' ? 16384 : undefined });
       }
     }
     add('note+', 'qin:gong:harmonic', (e) => e.note('qin', 'gong', { harmonic: true }).dur, { expect: freq('gong', 0) });
     add('note+', 'qin:gong>shang', (e) => e.note('qin', 'gong', { slide: freq('shang', -1) }).dur, { expect: freq('shang', -1), after: 0.7 });
     for (const [kind, t] of [['stove', 'gong'], ['well', 'gong'], ['dragon', 'jue'], ['elder', 'zhi'], ['bell', 'gong'], ['ladle', 'zhi'], ['kettle', 'yu']]) add('note+', kind + ' sings ' + t, (e) => e.note(kind, t, { dur: 2 }).dur, { after: 0.6 });
     // ambience
-    for (const [name, def] of Object.entries(LAYERS)) add('amb', name, (e) => e.ambience({ [name]: 1 }, { fade: 0 }), { bed: true, seconds: 22, target: def[1] });
+    for (const [name, def] of Object.entries(LAYERS)) add('amb', name, (e) => e.ambience({ [name]: 1 }, { fade: 0 }), { bed: true, gate: !!SPARSE[name], seconds: SPARSE[name] ? 40 : 22, target: def[1] });
     for (const [name, m] of Object.entries(BEDS)) add('bed', name, (e) => e.ambience(m, { fade: 0 }), { bed: true, seconds: 22, target: -32 });
     // music
     for (const mood of NAMES.music) add('music', mood, (e) => e.music({ mood, mode: 'gong', density: 0.8 }), { bed: true, gate: true, seconds: 90, target: -26 });

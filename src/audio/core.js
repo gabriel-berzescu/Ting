@@ -261,7 +261,12 @@ export class Kit {
   out(t, o = {}) {
     const g = this.gain(o.gain ?? 1);
     const p = this.panner(o.x);
-    g.connect(p);
+    if (o.dull) {
+      // far or muffled: the highs do not arrive
+      const lp = this.filter('lowpass', o.dull, 0.5);
+      g.connect(lp).connect(p);
+      g._lp = lp;
+    } else g.connect(p);
     p.connect(o.dest || this.bus[o.bus] || this.bus.sfx);
     let s = null;
     const send = o.send ?? 0.15;
@@ -272,10 +277,28 @@ export class Kit {
     }
     this.live++;
     const item = { t: t + (o.dur ?? 2) + 0.25, nodes: s ? [g, p, s] : [g, p] };
+    if (g._lp) item.nodes.push(g._lp);
     this._trash.push(item);
     g._pan = p;
     g._item = item;
     return g;
+  }
+
+  /** A soft ceiling for one voice: straight up to -11 dBFS, bending toward -7. Loud syllables are rounded off, not clipped. */
+  softCurve() {
+    if (this._soft) return this._soft;
+    const n = 2049;
+    const c = new Float32Array(n);
+    const knee = 0.28;
+    const room = 0.17;
+    for (let i = 0; i < n; i++) {
+      const x = (i / (n - 1)) * 2 - 1;
+      const a = Math.abs(x);
+      const y = a <= knee ? a : knee + room * Math.tanh((a - knee) / room);
+      c[i] = x < 0 ? -y : y;
+    }
+    this._soft = c;
+    return c;
   }
 
   /** Disconnect what has finished. Called by the ticker (live); offline contexts are simply dropped. */

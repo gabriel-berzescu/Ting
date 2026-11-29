@@ -107,7 +107,7 @@ function heights(k, out, t) {
 function leaves(k, out, t) {
   return layer(k, out, t, (L) => {
     for (const side of [L.left, L.right]) {
-      strand(k, t, side, 'white', [['bandpass', 5200, 0.5], ['highpass', 2600, 0.5]], [{ rate: 0.016, lp: 40, depth: 1.5 }, { kind: 'brown', rate: 0.0018, depth: 3.2 }], 1);
+      strand(k, t, side, 'pink', [['bandpass', 4600, 0.45], ['highpass', 1800, 0.5]], [{ rate: 0.016, lp: 40, depth: 1.5 }, { kind: 'brown', rate: 0.0018, depth: 3.2 }], 1);
     }
     strand(k, t, L.mid, 'pink', [['bandpass', 900, 0.6]], [{ kind: 'brown', rate: 0.0018, depth: 3 }], 0.25);
     // far off, culms knock together, and now and then one creaks
@@ -127,11 +127,11 @@ function leaves(k, out, t) {
 
 function stream(k, out, t) {
   return layer(k, out, t, (L) => {
-    strand(k, t, L.left, 'white', [['bandpass', 1700, 1.1], ['lowpass', 5000, 0.5]], [{ kind: 'brown', rate: 0.035, depth: 2 }], 0.5);
-    strand(k, t, L.right, 'white', [['bandpass', 2500, 1.2], ['lowpass', 5000, 0.5]], [{ kind: 'brown', rate: 0.045, depth: 2 }], 0.4);
-    strand(k, t, L.mid, 'pink', [['bandpass', 520, 0.8]], [{ kind: 'brown', rate: 0.02, depth: 1.6 }], 0.6);
+    strand(k, t, L.left, 'pink', [['bandpass', 950, 1.1], ['lowpass', 3600, 0.5]], [{ kind: 'brown', rate: 0.035, depth: 2 }], 1);
+    strand(k, t, L.right, 'pink', [['bandpass', 1500, 1.2], ['lowpass', 3600, 0.5]], [{ kind: 'brown', rate: 0.045, depth: 2 }], 0.9);
+    strand(k, t, L.mid, 'pink', [['bandpass', 480, 0.8]], [{ kind: 'brown', rate: 0.02, depth: 1.6 }], 0.7);
     every(L, 'bub', t, () => k.R.r(0.03, 0.2), (when) => {
-      bubble(k, L.spot(), when, 480 * Math.pow(4.5, k.R()), k.R.r(0.05, 0.2), k.R.r(0.2, 0.9));
+      bubble(k, L.spot(), when, 380 * Math.pow(4.2, k.R()), k.R.r(0.05, 0.2), k.R.r(0.2, 0.9));
     });
   });
 }
@@ -149,7 +149,7 @@ function falls(k, out, t) {
 function rain(k, out, t) {
   return layer(k, out, t, (L) => {
     for (const side of [L.left, L.right]) {
-      strand(k, t, side, 'white', [['bandpass', 4200, 0.4], ['highpass', 1400, 0.5]], [{ kind: 'brown', rate: 0.003, depth: 0.8 }], 0.5);
+      strand(k, t, side, 'pink', [['bandpass', 3000, 0.35], ['highpass', 700, 0.5]], [{ kind: 'brown', rate: 0.003, depth: 0.8 }], 0.9);
     }
     strand(k, t, L.mid, 'pink', [['lowpass', 700, 0.5]], [{ kind: 'brown', rate: 0.003, depth: 1 }], 0.7);
     every(L, 'drop', t, () => k.R.r(0.04, 0.3), (when) => {
@@ -279,7 +279,7 @@ function jackdaws(k, out, t) {
 }
 
 /**
- * Crickets, with no scheduling at all: each is a tone near 3.3 kHz, chopped into pulses by one slow oscillator and
+ * Crickets (tree crickets on a cool night, which sing low), with no scheduling at all: each is a tone near 2.5 kHz, chopped into pulses by one slow oscillator and
  * gated into chirps by a slower one. Three of them at three tempos never line up the same way twice.
  */
 function crickets(k, out, t) {
@@ -296,7 +296,7 @@ function crickets(k, out, t) {
       pulseCurve[i] = clamp((x + 0.1) / 0.6, 0, 1);
     }
     [L.left, L.mid, L.right].forEach((place, i) => {
-      const car = k.osc('sine', (3100 + i * 170) * R.detune(60), t, FOREVER);
+      const car = k.osc('sine', (2380 + i * 150) * R.detune(50), t, FOREVER);
       const pulse = k.gain(0);
       const gate = k.gain(0);
       const pl = k.osc('sine', 58 + i * 5, t, FOREVER);
@@ -378,22 +378,25 @@ function void_(k, out, t) {
   });
 }
 
+/** Layers made of separate events (silence between): their level is measured only while they sound. */
+export const SPARSE = { birds: 1, frogs: 1, jackdaws: 1 };
+
 /** name: [maker, RMS dBFS at level 1, send, how it is made] */
 export const LAYERS = {
   wind: [wind, -26, 0.05, 'pink noise through a wandering band near 420 Hz, in slow random gusts, left and right apart'],
   stream: [stream, -26, 0.05, 'three burbling bands of noise (520, 1700, 2500 Hz) and a steady scatter of rising bubbles'],
-  birds: [birds, -30, 0.35, 'now and then a far bird: a bush warbler\'s held note and tumble, a dove in fours, a tit, a small trill'],
-  crickets: [crickets, -34, 0.1, 'three tones near 3.3 kHz, each pulsed at ~60 Hz and gated into chirps by its own slow oscillator'],
+  birds: [birds, -27, 0.35, 'now and then a far bird: a bush warbler\'s held note and tumble, a dove in fours, a tit, a small trill'],
+  crickets: [crickets, -36, 0.1, 'three tones near 2.5 kHz, each pulsed at ~60 Hz and gated into chirps by its own slow oscillator'],
   fire: [fire, -28, 0.03, 'a low breathing rumble, a flutter of flame, and sparks at random, mostly small'],
   rain: [rain, -27, 0.05, 'a wide soft band of noise, a low patter, and near drops as ticks and plinks'],
-  falls: [falls, -24, 0.08, 'broad pink noise under 2.8 kHz left and right, a low rumble, a little spray'],
+  falls: [falls, -27, 0.08, 'broad pink noise under 2.8 kHz left and right, a low rumble, a little spray'],
   leaves: [leaves, -30, 0.08, 'grainy high noise in long gusts; far off, bamboo culms knock and sometimes creak'],
   drips: [drips, -34, 0.6, 'three drippers, each with its own period and pitch, in a low hush'],
   room: [room, -42, 0.1, 'almost nothing: a low hush, and rarely the house settling'],
-  frogs: [frogs, -30, 0.2, 'four frogs with their own notes calling in bouts, answering each other'],
+  frogs: [frogs, -27, 0.2, 'four frogs with their own notes calling in bouts, answering each other'],
   night: [night, -36, 0.3, 'far low air, two thin bands of insect shimmer, a scops owl\'s note every three seconds for a while'],
   heights: [heights, -28, 0.1, 'narrow bands of wind near 1.3 kHz wandering widely, a faint whistle over rock, a low push'],
   void: [void_, -30, 0.3, 'sines on D2 in exact ratios 1 : 3/2 : 2 : 3 : 4, each breathing at its own exact rate'],
   bubbles: [bubbles, -30, 0.03, 'the kettle before the boil: a low rumble and a patter of low bubbles'],
-  jackdaws: [jackdaws, -32, 0.4, 'jackdaws along the cliff: one to three calls at a time, far, with the valley\'s echo'],
+  jackdaws: [jackdaws, -28, 0.4, 'jackdaws along the cliff: one to three calls at a time, far, with the valley\'s echo'],
 };
