@@ -38,7 +38,8 @@ Paint what never changes. Anything that moves, glows, reacts or can be touched i
 
 | file | what |
 |---|---|
-| `brush.js` | `stroke` (ink stroke, can run dry), `line` (thin contour), `wash` (watercolour polygon, optional `fade`), `blot`, `dab`, `dots`, `splatter`, `glow`, `ellipsePoly`, `smoothLoop`; for every-frame drawing `quickStroke`, `quickBlob`, `loopPath`, `curvePath` |
+| `brush.js` | `stroke` (ink stroke, can run dry), `line` (thin contour), `wash` (watercolour polygon, optional `fade`), `blot`, `dab`, `dots`, `splatter`, `glow`, `ellipsePoly`, `smoothLoop`, `sharp` (keeps corners: strokes are smoothed, which rounds a rectangle into a blob); for every-frame drawing `quickStroke`, `quickBlob`, `loopPath`, `curvePath` |
+| `hanzi.js` | `drawHanzi` (a character written stroke by stroke), `seal` (the red seal) |
 | `landscape.js` | `mountain`, `mist`, `rock`, `ground`, `water`, `puddle`, `birds`, `theCircle` |
 | `plants.js` | `pine`, `bamboo`, `tree`, `grass`, `reeds`, `fern`, `mushroom`, `moss` |
 | `palette.js` | `PAL` (use these colours), `TONES`, `rgba`, `mix` |
@@ -73,7 +74,10 @@ How the look is made, in practice:
   `z` overrides drawing order (default: its `y`, so lower on screen is in front). `hit` is relative to `x, y`.
 - `light: true` draws the actor after the tint, so it glows at night. `visible`, `enabled`, `alpha`, `rot`, `sx`, `sy`.
 - `drawEyes(ctx, x, y, { s, gap, open, look, mood, color })` is the one face of the game. Use it for every face.
-- `src/cast/`: `Ting` (the hero; `registerItem` teaches the bowl to show a new thing), `Jackdaw`, `PerfectThing`.
+- `src/cast/`: `Ting` (the hero; `registerItem` teaches the bowl to show a new thing), `Jackdaw`, `Dragon`, `PerfectThing`,
+  `Enso` (the Circle once it has opened).
+- Night: `tint: { color: '#22365e', alpha: 0.78 }` reads as night (the three night scenes of act four use it). Ting is drawn
+  before the tint, so what glows in the bowl has to be drawn again as light (see `s15_waters.js`, `s12_opening.js`).
 
 ## Ting and the walk net
 
@@ -110,7 +114,17 @@ Sound: `s.sfx(name, { x })`, `s.voice(kind, mood, { x })`, `s.note(instr, tone, 
 `s.music({ mode, mood, density })`, `s.stinger('solve' | 'step' | 'wonder')`. Names: `src/audio/README.md`. Sound is being
 built in parallel; call what the brief suggests, unknown names are harmless. Give every spirit a `voice`.
 
+`s.space('room' | 'open' | 'forest' | 'cave' | 'heights' | 'void' | 'dry')` sets the room everything sounds in.
+
 Leaving: `s.exit('nextId')`. Bigger repaints: `s.paintOn('mid', (g) => { ... })`, `s.repaint('far', (g) => { ... })`.
+
+A scene wider than one screen moves the camera: `s.cam.x`, `s.cam.y` (see `s13_descent.js`). Actors, bubbles, effects and
+touches are then in the scene's own coordinates; `drawBack` and `drawFront` stay in screen coordinates; `s.pointer` is the
+pointer in the scene's coordinates.
+
+The Circle's gesture of acts three and four (press on a perfected thing, slide to its lost tone on a five-line staff, rest
+there, and it wakes) is `Tuner` in `src/engine/tune.js`; its header shows the wiring. `onHoldStart(s, x, y)`, `onHoldEnd`,
+`onDrag`, `onDragEnd` on the scene object receive presses that are held or dragged.
 
 ## The solver
 
@@ -136,7 +150,8 @@ Then open the PNG with the Read tool and look at it. `window.ting` is the game; 
 prints page errors and fails on them. Work in a loop: paint, shoot, look, fix. Look at the whole picture and at crops.
 Look for the accidental picture (two dots that read as eyes, a wash that reads as a hole).
 
-If port 4780 does not answer, tell the lead; do not start browsers.
+If port 4780 does not answer, tell the lead; do not start browsers. In Git Bash an argument that begins with `/dev/` is
+rewritten into a Windows path: use PowerShell for those, or prefix the command with `MSYS_NO_PATHCONV=1`.
 
 ## Before you say it is done
 
