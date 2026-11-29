@@ -235,7 +235,13 @@ function paintFar(g, o = {}) {
   // the dim green air of the wood
   wash(g, [[-60, -60], [1980, -60], [1980, 730], [-60, 730]], { color: PAL.pine, alpha: 0.2, spread: 0.004, layers: 6, seed: 1, grain: 0.25, fade: { from: [0, 0], to: [0, 720], a0: 1, a1: 0.2 } });
   // the gap, and what hangs in it
-  blot(g, SKY.x, SKY.y + 10, 250, { color: PAL.paperLight, alpha: 0.85, spread: 0.2, squash: 0.72, seed: 3, grain: 0.1 });
+  for (const [r, a] of [[420, 0.5], [300, 0.6], [190, 0.7]]) {
+    g.save();
+    g.translate(SKY.x, SKY.y + 20);
+    g.scale(1.25, 0.8);
+    glow(g, 0, 0, r, PAL.paperLight, a);
+    g.restore();
+  }
   if (o.circle !== false) theCircle(g, SKY.x, SKY.y, SKY.r, { sky: 0.7, seed: 5 });
   FAR_TRUNKS.forEach((tr, i) => {
     if (i === 5) mist(g, { x: 960, y: 520, w: 2200, h: 150, seed: 4, alpha: 0.55 });
@@ -253,6 +259,7 @@ function paintFar(g, o = {}) {
   }
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU;
+    if (Math.sin(a) > 0.25) continue;
     dots(g, SKY.x + Math.cos(a) * 250, SKY.y - 30 + Math.sin(a) * 150, { n: 12, rx: 50, ry: 30, size: [2.5, 6], color: PAL.pine, alpha: [0.25, 0.6], seed: i + 200 });
   }
   // shafts of afternoon light through the gap
@@ -446,7 +453,7 @@ function paintGreatTrunk(g) {
   stroke(g, L, { w: 8, alpha: 0.88, dry: 0.45, seed: 7, taper: [0, 0.02], tip: [1, 1], wobble: 0.9 });
   // moss on the weather side and at the foot, lichen higher up
   for (const [x, y, w] of [[1580, 730, 110], [1700, 746, 170], [1880, 742, 160], [1640, 520, 60], [1650, 330, 46]]) moss(g, x, y, w, { h: w * 0.14, seed: x });
-  for (let i = 0; i < 9; i++) blot(g, R.r(1640, 1960), R.r(40, 640), R.r(10, 26), { color: PAL.celadon, alpha: 0.4, squash: R.r(0.5, 0.9), spread: 0.25, seed: i + 80, layers: 8 });
+  for (let i = 0; i < 9; i++) blot(g, R.r(1640, 1960), R.r(40, 640), R.r(10, 26), { color: PAL.celadon, alpha: 0.22, squash: R.r(0.5, 0.9), spread: 0.25, seed: i + 80, layers: 8 });
   // ivy
   const ivy = [[1990, 700], [1930, 600], [1946, 480], [1900, 380], [1924, 250], [1890, 120]];
   line(g, ivy, { w: 3, color: PAL.pine, alpha: 0.8, seed: 3 });
@@ -2450,7 +2457,7 @@ function buildHollow(s, o = {}) {
       trunk: [1496, 716, 1],
     },
     edges: [
-      ['off', 'path', { id: 'entry', open: !!o.night }],
+      ['off', 'path', { id: 'entry' }],
       ['path', 'pool'],
       ['pool', 'ring'],
       ['ring', 'flag'],
@@ -2656,7 +2663,7 @@ export default {
     t.lookAt(null);
   },
 
-  update(s) {
+  update(s, dt) {
     const f = s.f;
     const t = s.ting;
     // the bowl watches the light go by under its feet
@@ -2679,7 +2686,12 @@ export default {
       m._on = on;
     }
     // a drop from the web, now and then
-    f.dripT = (f.dripT ?? 3) - s.clock.dt || f.dripT;
+    f.dripT = (f.dripT ?? 4) - dt;
+    if (f.dripT < 0) {
+      f.dripT = 5 + Math.random() * 6;
+      const d = f.web.dew.find((q) => !q.gone && Math.abs(f.web.pt(q.a, q.r)[0] - POOL.x) < POOL.rx - 10 && Math.sin(q.a) > 0.3);
+      if (d && !f.web.busy) f.web.fall(d, 0);
+    }
   },
 
   drawFront(ctx, s) {
