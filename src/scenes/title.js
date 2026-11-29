@@ -101,7 +101,7 @@ export default {
 
   dotX(i) {
     const act = STORY[i].act;
-    return 960 - 330 + i * 38 + (act - 1) * 30;
+    return 1240 - 330 + i * 38 + (act - 1) * 30;
   },
   dotAt(px) {
     for (let i = 0; i < STORY.length; i++) if (Math.abs(px - this.dotX(i)) < 19) return i;
