@@ -127,7 +127,11 @@ async function shot(q) {
     });
     await page.setViewportSize({ width: w, height: h });
     // a full address looks at the published game instead of the local one
-    const address = /^https?:\/\//.test(path) ? path : `http://${HOST}:${PORT}${path.startsWith('/') ? path : '/' + path}`;
+    const remote = /^https?:\/\//.test(path);
+    const address = remote ? path : `http://${HOST}:${PORT}${path.startsWith('/') ? path : '/' + path}`;
+    // The published site lets browsers keep its files for ten minutes. Routing every request turns this tab's cache off,
+    // so a look at the published game right after a push sees the new code.
+    if (remote) await page.route('**/*', (route) => route.continue());
     await page.goto(address, { waitUntil: 'load', timeout });
     if (ready) await page.waitForFunction('window.__ready === true', null, { timeout });
     if (js) result = await page.evaluate(js);
