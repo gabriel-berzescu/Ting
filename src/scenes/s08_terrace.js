@@ -1359,7 +1359,7 @@ function makeToys(s) {
       stay: 2.5,
       voice: 'pebble',
       eyes: { x: 20, y: 18, s: 0.62, gap: 14, color: PAL.paperLight, glint: PAL.ink },
-      hit: { w: 56, h: 60, ay: 0.9 },
+      hit: { w: 64, h: 66, ay: 0.9 },
       paint(g, w, h) {
         const body = [[8, 38], [7, 22], [13, 9], [22, 6 - i * 1.5], [30, 10], [33, 24], [32, 38]];
         solid(g, body, '#3f3b36');
@@ -1504,13 +1504,19 @@ async function addDragon(s) {
         await dr.flyPath(s, [[20, 1200], [70, 1040], [150, 900], [290, 800]], { dur: 2.4 });
         dr.release();
         await t.hopTo(EDGE.x, EDGE.y, { h: 70, dur: 0.5, node: 'edge' });
-        await dr.happy(s);
-        // it stays where the cloud is: down by the broken edge
-        dr.z = 2100; // in front of the cloud it lies in
-        await dr.flyTo(s, DRAGON_REST.x + 40, DRAGON_REST.y - 90, { dur: 0.9 });
-        await dr.coil(s, { x: DRAGON_REST.x, y: DRAGON_REST.y });
+        // it is pleased with itself, and then it stays where the cloud is, down by the broken edge.
+        // (Not awaited: the bowl need not stand and watch.)
+        dr._busy = true;
+        this.settled = (async () => {
+          await dr.happy(s);
+          dr.z = 2100; // in front of the cloud it lies in
+          await dr.flyTo(s, DRAGON_REST.x + 40, DRAGON_REST.y - 90, { dur: 0.9 });
+          await dr.coil(s, { x: DRAGON_REST.x, y: DRAGON_REST.y });
+          dr._busy = false;
+        })().catch((e) => console.warn('[ting] terrace: dragon:', e));
       },
       async refuse() {
+        await this.settled;
         dr.lookAt(CIRCLE.x, CIRCLE.y);
         await s.wait(0.5);
         s.think(dr, ['circle'], { dur: 2.4, up: 150 });
@@ -1810,6 +1816,7 @@ export default {
     s.placeTing('edge', { item: null });
     s.f.dragon = await addDragon(s);
     s.ambience({ heights: 0.5, wind: 0.2 });
+    s.game.audio?.space?.('heights');
     s.music({ mode: 'jue', mood: 'dusk', density: 0.2 });
   },
 

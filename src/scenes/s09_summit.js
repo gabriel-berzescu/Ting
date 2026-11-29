@@ -736,7 +736,7 @@ function makePlinth(s) {
         mood: 'happy',
         voice: G.name === 'spoon' ? 'spoon' : 'pebble',
         eyes: { x: G.eye[0], y: G.eye[1], s: (G.s ?? 0.56) * 1.12, gap: G.gap ?? 12, color: G.color ?? PAL.ink },
-        hit: { w: 58, h: row ? 50 : 62, ay: row ? 0.8 : 1 },
+        hit: { w: 60, h: row ? 56 : 62, ay: row ? 0.78 : 1 },
         paint: G.paint,
         tick() {
           // small things: they are drawn a little under their painted size, and breathe
@@ -1278,10 +1278,52 @@ function setWalk(s) {
   });
 }
 
+/**
+ * A touch on the gravel: a point of light runs away both ways along the nearest of the rake's lines, and the line gives a
+ * tone, higher the further off it lies. Returns false, so the bowl still walks. A touch on the sky does nothing at all.
+ */
+function touchGround(s, x, y) {
+  if (y < HORIZON - 8 || x < KERB(y)) {
+    if (y < HORIZON - 8 && s.ting && !s.ting.walking) {
+      s.ting.lookAt(x, y);
+      s.f.lookT = 1.2;
+    }
+    return y < HORIZON - 8;
+  }
+  let best = 0;
+  for (let i = 1; i < RAKES.length; i++) if (Math.abs(RAKES[i] - y) < Math.abs(RAKES[best] - y)) best = i;
+  (s.f.runs ??= []).push({ x, y: RAKES[best], t0: s.t });
+  const n = RAKES.length - 1 - best; // 0 is the nearest line
+  s.sfx('pure', { tone: ['gong', 'zhi', 'gong', 'jue', 'zhi'][n % 5], octave: -2 + Math.floor((n + 3) / 5), vel: 0.35, dur: 0.5, x });
+  return false;
+}
+
 /** The pool of light the cursor's ring throws on the ground, and the hairlines round perfect things that have just sounded. */
 function drawLights(ctx, s) {
   for (const p of s.f.things) p.drawPulse(ctx);
   if (s.f.plinth) s.f.plinth.drawPulse(ctx);
+  if (s.f.runs && s.f.runs.length) {
+    s.f.runs = s.f.runs.filter((r) => s.t - r.t0 < 1.3);
+    ctx.save();
+    ctx.lineCap = 'butt';
+    for (const r of s.f.runs) {
+      const k = (s.t - r.t0) / 1.3;
+      const d = 700 * (1 - (1 - k) * (1 - k));
+      ctx.strokeStyle = rgba('#fffaf0', (1 - k) * 0.9);
+      ctx.lineWidth = 2;
+      ctx.shadowColor = rgba('#fff6d8', 1 - k);
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      for (const sgn of [-1, 1]) {
+        const x1 = Math.max(KERB(r.y) + 12, r.x + sgn * d);
+        const x0 = Math.max(KERB(r.y) + 12, r.x + sgn * Math.max(0, d - 90));
+        ctx.moveTo(x0, r.y);
+        ctx.lineTo(x1, r.y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   const p = s.game.pointer;
   if (p.seen && !p.touch) {
     // flat on the gravel; in the sky it is only the faintest breath
@@ -1453,6 +1495,8 @@ export default {
     else await silence(s);
   },
 
+  onGround: touchGround,
+
   hint(s) {
     if (s.f.answered) return ['cup', 'arrow', 'shard'];
     return ['ring', 'arrow', 'summitGifts'];
@@ -1479,6 +1523,7 @@ export default {
  *              makeGarden(s) -> s.f.things (the perfect things: cone, boulder, stone, pebble, bush0..2, pond, slab0..5),
  *              makePlinth(s) -> s.f.plinth, s.f.gifts (spirits; gift.sing()), s.f.shard (hidden; set visible = true).
  *              drawLights(ctx, s): call it from drawFront for the cursor's pool of light and the things' hairlines.
+ *              touchGround(s, x, y): the scene's onGround (a point of light runs along the rake's line).
  *   Waking     prepare(s): builds every living counterpart, hidden (thing.alive), and s.f.livingGround. Call it in setup.
  *              await revive(s, thingOrName, { dur, quiet }): one thing cross-fades into its living self (a crooked pine,
  *              mossy stones with faces, shaggy bushes, a pond with reeds and a frog, stepping stones that sing).
@@ -1486,4 +1531,4 @@ export default {
  *              s.f.stars.order: 1 in rows .. 0 free.   LIVING: the makers by kind, should you want one alone.
  *   To see it  /?scene=summit&alive=1 (everything alive) or &alive=wave (the wave, 3 s after entering).
  */
-export const SUMMIT = { TINT, CIRCLE, PLINTH, END, SHARD, AWE, PINE, POND, HORIZON, PATH_Y, STONES, GIFTS, paintSky, paintGround, paintFringe, paintNear, paintLivingGround, setWalk, makeStars, makeCircle, makeGarden, makePlinth, drawLights, prepare, revive, reviveAll, shardRings, LIVING, Perfect };
+export const SUMMIT = { TINT, CIRCLE, PLINTH, END, SHARD, AWE, PINE, POND, HORIZON, PATH_Y, STONES, GIFTS, paintSky, paintGround, paintFringe, paintNear, paintLivingGround, setWalk, makeStars, makeCircle, makeGarden, makePlinth, drawLights, touchGround, prepare, revive, reviveAll, shardRings, LIVING, Perfect };
