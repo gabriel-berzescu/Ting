@@ -49,6 +49,7 @@ const FROGS = [
   { k: 1.25, tone: 'jue' },
 ];
 const RISING = [0, 2, 1]; // the frogs in order of pitch
+const EYE_COL = mix(PAL.indigoPale, PAL.paper, 0.22);
 
 // ------------------------------------------------------------------ pictograms
 
@@ -225,8 +226,8 @@ function paintMid(g) {
   mist(g, { x: 900, y: 60, w: 300, h: 80, seed: 10, alpha: 0.5 });
   // spray where the rock meets the pool
   mist(g, { x: 1222, y: 778, w: 520, h: 60, seed: 11, alpha: 0.9 });
-  mist(g, { x: 880, y: 776, w: 420, h: 30, seed: 12, alpha: 0.5 });
-  mist(g, { x: 1600, y: 784, w: 420, h: 30, seed: 13, alpha: 0.5 });
+  mist(g, { x: 880, y: 778, w: 420, h: 26, seed: 12, alpha: 0.3 });
+  mist(g, { x: 1600, y: 784, w: 420, h: 26, seed: 13, alpha: 0.3 });
 
   // the near shore
   const shore = [[-60, 884], [280, 890], [560, 896], [692, 868]];
@@ -390,10 +391,9 @@ class Falls extends Actor {
       }
     }
     if (e > 0.02) {
-      ctx.globalAlpha = 0.62 * e;
+      // (one flat pale colour, not a transparency: drawEyes resets the alpha between the two eyes)
       const open = this._blinking > 0 && e > 0.6 ? 0.1 : e;
-      drawEyes(ctx, FACE.x, FACE.y, { s: 6.2, gap: FACE.gap / 6.2, open, look: this._look, mood: e > 0.6 ? this.mood : 'calm', color: PAL.indigo, glint: PAL.paperLight });
-      ctx.globalAlpha = 1;
+      drawEyes(ctx, FACE.x, FACE.y, { s: 6.2, gap: FACE.gap / 6.2, open, look: this._look, mood: e > 0.6 ? this.mood : 'calm', color: EYE_COL, glint: PAL.paperLight });
     }
     ctx.restore();
     // spray, breathing at the foot
@@ -665,13 +665,11 @@ class Carp extends Actor {
       }
       this.wagV += (2.5 - this.wagV) * Math.min(1, dt * 2);
     } else if (this.st === 'swim') {
-      const a0 = this.swimA;
       this.swimA += dt * 0.42;
       const px = this.x;
       this.x = POOL.x - 40 + Math.cos(this.swimA) * 250;
       this.y = POOL.y + 4 + Math.sin(this.swimA) * 24;
       if (Math.abs(this.x - px) > 0.01) this.dir = this.x > px ? 1 : -1;
-      void a0;
       this.z = 801;
     }
     // it does not give up
@@ -718,12 +716,11 @@ class Carp extends Actor {
     } else if (this.st === 'ledge') {
       // head and shoulders out of its little basin, looking up
       ctx.beginPath();
-      ctx.rect(this.x - 70, this.y - 90, 140, 92);
+      ctx.rect(this.x - 70, this.y - 96, 140, 100);
       ctx.clip();
-      ctx.translate(this.x, this.y + 12);
+      ctx.translate(this.x, this.y - 8);
       ctx.rotate(-1.15 + Math.sin(t * 2) * 0.05);
       ctx.scale(k, this.ledge === 1 ? k : -k);
-      if (this.ledge !== 1) ctx.rotate(0);
       drawCarp(ctx, { wag: this.wag, mood: this.mood, look: [0.8, 0] });
     }
     ctx.restore();
@@ -745,7 +742,6 @@ function paintFrog(g, k, wet) {
   stroke(g, [[68, 50], [78, 57], [66, 58]], { w: 3, alpha: 0.8, seed: 7 });
   if (wet) {
     dots(g, 40, 34, { n: 6, rx: 16, ry: 5, color: PAL.mossDeep, seed: 2, size: [1.4, 2.6] });
-    line(g, [[22, 30], [30, 26]], { w: 2, color: '#f4f6d8', alpha: 0.8, seed: 8 });
   } else {
     // dried right out: dusty, and cracked like the mud
     for (const pts of [[[30, 30], [36, 38], [32, 46]], [[48, 30], [52, 40], [46, 44]], [[20, 40], [26, 46]], [[58, 38], [62, 48]]]) line(g, pts, { w: 1.2, color: PAL.umber, alpha: 0.8, seed: pts[0][0] });
@@ -1385,6 +1381,8 @@ export default {
 
   update(s, dt) {
     const f = s.f;
+    // the dragon keeps an eye on its friend
+    if (f.dragonReady && !f.riding) f.dragon.lookAt(s.ting.x, s.ting.y - 60);
     // the frogs sing a little to themselves
     if (f.awake > 0 && !s.busy && !f.encouraging) {
       f.singT = (f.singT ?? 7) - dt;
