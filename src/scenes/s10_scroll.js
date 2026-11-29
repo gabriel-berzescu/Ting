@@ -34,7 +34,7 @@ const LIGHT = '#6f95da'; // light lying on indigo paper is a paler blue (gold li
 const MID = 960;
 
 /** Where the camera rests for each picture (world x of the middle of the screen), and the two ends of the paper. */
-const STOP = { start: 14080, making: 13000, wishes: 10700, more: 8600, mountain: 6000, summit: 3700, last: 1400 };
+const STOP = { start: 14080, making: 13000, wishes: 10700, more: 8600, mountain: 5800, summit: 3700, last: 1400 };
 const END_R = 14640;
 const END_L = 240;
 const VIEW = { l: 0, r: 0 };
@@ -535,15 +535,25 @@ function drawCircle(ctx, s) {
   const t = s.t;
   const breath = 0.9 + 0.1 * Math.sin(t * 0.9);
   const warm = clamp(C.warm);
-  const col = mix(mix(PAL.white, GP, clamp(warm * 1.6)), PAL.gamboge, clamp(warm - 0.55) * 0.9);
   ctx.save();
   ctx.globalAlpha = C.alpha;
   const lit = C.light + C.pulse * 0.25;
-  if (lit > 0.005) glow(ctx, C.x, C.y, C.r * (2.4 + 7 * C.light + C.pulse), col, clamp((0.1 + 0.5 * lit) * breath));
-  ctx.fillStyle = rgba(col, 0.05 + 0.12 * clamp(lit));
+  // its light on the paper is a cold, pale blue
+  if (lit > 0.005) glow(ctx, C.x, C.y, C.r * (2.4 + 7 * C.light + C.pulse), '#a9c0ee', clamp((0.1 + 0.5 * lit) * breath));
+  ctx.fillStyle = rgba(PAL.white, 0.05 + 0.12 * clamp(lit));
   ctx.beginPath();
   ctx.arc(C.x, C.y, C.r, 0, TAU);
   ctx.fill();
+  if (warm > 0.01) {
+    // warmth is something else: gold, and inside the ring
+    const g = ctx.createRadialGradient(C.x, C.y, 0, C.x, C.y, C.r);
+    g.addColorStop(0, rgba(PAL.gamboge, 0.85 * warm * breath));
+    g.addColorStop(0.7, rgba(G, 0.5 * warm));
+    g.addColorStop(1, rgba(G, 0.12 * warm));
+    ctx.fillStyle = g;
+    ctx.fill();
+    glow(ctx, C.x, C.y, C.r * (1.5 + warm), PAL.gamboge, 0.2 * warm * breath);
+  }
   ctx.strokeStyle = PAL.white;
   ctx.lineWidth = 2.2;
   ctx.beginPath();
@@ -760,7 +770,7 @@ function makeLattice(M) {
             const x = x0 + i * cell;
             const y = y0 + j * cell;
             // signals running through the grid
-            let b = Math.pow(noise2(i * 0.42 + t * 0.9, j * 0.42 - t * 0.55, 7), 2.6) * 2.4 + Math.pow(noise2(i * 0.9 - t * 1.6, j * 0.9 + 3, 9), 6) * 3;
+            let b = Math.pow(noise2(i * 0.42 + t * 0.9, j * 0.42 - t * 0.55, 7), 4.4) * 4.5 + Math.pow(noise2(i * 0.9 - t * 1.6, j * 0.9 + 3, 9), 7) * 5;
             if (L.gather > 0) {
               const d = Math.hypot(x - M, y - 540);
               const want = Math.exp(-Math.pow((d - 30) / 34, 2)) * 1.5;
@@ -1366,7 +1376,7 @@ function bridgeThing(s, wx, wy) {
   k.stroke([[190, -36], [150, -40], [124, -30], [126, 6], [112, 36]], { w: 4, dry: 0.5 });
   k.line([[-96, 44], [-40, 50], [10, 44], [70, 50], [100, 42]], { w: 2, alpha: 0.6 });
   k.line([[-70, 62], [-10, 66], [50, 60]], { w: 1.8, alpha: 0.45 });
-  const r = new Rule().arc(0, 78.2, 164.2, -2.372, -0.77).arc(0, 78.2, 176.2, -0.83, -2.312).seg(-126, -47, -118, -36).seg(126, -47, 118, -36);
+  const r = new Rule().arc(0, 78.2, 164.2, -2.372, -0.77).arc(0, 78.2, 176.2, -0.83, -2.312).seg(-119, -52, -119, 8).seg(119, -52, 119, 8);
   const band = [];
   for (let i = 0; i <= 20; i++) band.push([Math.cos(-2.372 + (1.602 * i) / 20) * 164.2, 78.2 + Math.sin(-2.372 + (1.602 * i) / 20) * 164.2]);
   for (let i = 20; i >= 0; i--) band.push([Math.cos(-2.312 + (1.482 * i) / 20) * 176.2, 78.2 + Math.sin(-2.312 + (1.482 * i) / 20) * 176.2]);
@@ -1427,22 +1437,20 @@ function pebbleThing(s, wx, wy) {
   const o2 = new Ink({ seed: 692 }).loop(54, -10, 15, 10, { w: 2.8, rough: 0.3 });
   const disc = [];
   for (let i = 0; i < 40; i++) disc.push([Math.cos((i / 40) * TAU) * 24, -24 + Math.sin((i / 40) * TAU) * 24]);
-  const r = new Rule().arc(0, -24, 24).arc(0, -24, 17, 0.5, 2.3).fill(disc, 0.12);
+  const r = new Rule().arc(0, -24, 24).fill(disc, 0.12);
   return new Thing(s, { name: 'pebble', wx, wy, ink: k, rule: r, eyes: [0, -22], eyes2: [0, -27], eyeS: 0.85, gap: 16, tone: 'yu', octave: 2, hit: 70, cy: -24, glowR: 170, others: [o1, o2], away: [[-22, 0], [20, 0]] });
 }
 
 /** The land the hermit walks out through: perfected long ago, and quiet. Then the hill he climbs, which nobody asked about. */
 function stillLand(ox) {
   const r = new Rule();
-  for (let i = 0; i <= 7; i++) r.seg(250 + i * 44, 900, 340 + i * 44, 836);
-  for (let j = 0; j <= 3; j++) r.seg(250 + j * 30, 900 - j * 21.3, 558 + j * 30, 900 - j * 21.3);
-  for (const x of [640, 716, 792]) {
+  for (let i = 0; i <= 7; i++) r.seg(60 + i * 44, 900, 150 + i * 44, 836);
+  for (let j = 0; j <= 3; j++) r.seg(60 + j * 30, 900 - j * 21.3, 368 + j * 30, 900 - j * 21.3);
+  for (const x of [790, 850, 910]) {
     r.seg(x, 812, x, 770);
     r.poly([[x - 26, 770], [x, 690], [x + 26, 770]], true);
     r.fill([[x - 26, 770], [x, 690], [x + 26, 770]], 0.1);
   }
-  r.seg(1010, 600, 880, 1000).seg(1026, 600, 936, 1000);
-  r.fill([[1010, 600], [880, 1000], [936, 1000], [1026, 600]], 0.06);
   return {
     z: 6,
     draw(ctx) {
@@ -1458,7 +1466,7 @@ function stillLand(ox) {
 function awayHillInk(ox) {
   const k = new Ink({ x: ox, seed: 70, z: 4, cap: 3e6 });
   const R = rng(7007);
-  const top = [[-140, 640], [60, 520], [220, 470], [360, 500], [520, 610], [700, 700], [900, 770], [1060, 800]];
+  const top = [[-50, 596], [60, 520], [220, 470], [360, 500], [520, 610], [700, 700], [900, 770], [1060, 800]];
   k.stroke(top, { w: 4.6, dry: 0.5, alpha: 0.8, taper: [0.03, 0.2], tip: [0.6, 0.3], wobble: 0.8 });
   for (let i = 0; i < 12; i++) {
     const p = along(top, R.r(0.08, 0.8));
@@ -1535,11 +1543,11 @@ async function wishes(s) {
   const bamboo = bambooThing(s, B0 + 850, 814);
   const cobbles = cobbleThing(s, B0 + 540, 874);
   const pebble = pebbleThing(s, B0 + 270, 852);
-  const still = put(s, stillLand(B0 - 1100));
+  const still = put(s, stillLand(B0 - 840));
   const away = put(s, awayHillInk(B0 - 780).finish());
   await s.cut(async () => {
     const run = (p, x, y, speed, d = 0) => s.wait(d).then(() => walk(s, p, B0 + x, { speed, wy: y }));
-    const there = Promise.all([run(p1, 1392, 828, 330, 0.3), run(p3, 956, 832, 330), run(p4, 672, 884, 330, 0.15), run(kid, 356, 862, 430, 0.5)]);
+    const there = Promise.all([run(p1, 1392, 828, 330, 0.3), run(p3, 956, 832, 330), run(p4, 672, 884, 330, 0.15), run(kid, 424, 866, 430, 0.5)]);
     // he comes after them, slowly, with his bowl
     hermit.z = 40;
     hermit.rest = 'hold';
@@ -1640,10 +1648,19 @@ async function silence(s, v) {
     await walk(s, hermit, B0 - 60, { speed: 132, wy: 838 });
     // up the hill and over, smaller and smaller
     const x0 = hermit.wx;
-    const y0 = hermit.wy;
-    await s.run(4.6, (k) => {
-      hermit.wx = x0 - 420 * k;
-      hermit.wy = y0 - 300 * Math.pow(k, 0.85);
+    const hx = B0 - 780; // the hill's own origin: he keeps to its path
+    const trail = [[720, 838], [600, 802], [470, 718], [370, 632], [300, 562], [240, 518]];
+    const trailY = (x) => {
+      for (let i = 1; i < trail.length; i++) {
+        const a = trail[i - 1];
+        const b = trail[i];
+        if (x >= b[0]) return a[1] + ((b[1] - a[1]) * (a[0] - x)) / (a[0] - b[0]);
+      }
+      return 518;
+    };
+    await s.run(5.2, (k) => {
+      hermit.wx = x0 - (x0 - hx - 250) * k;
+      hermit.wy = trailY(hermit.wx - hx);
       hermit.look.sc = 1 - 0.5 * k;
       hermit.alpha = 1 - Math.pow(k, 4);
       const ph = s.t * 9;
@@ -1842,8 +1859,10 @@ function summitInk(ox) {
   k.line([[664, 712], [820, 704], [1100, 706], [1296, 714]], { w: 2, alpha: 0.5 });
   k.line([[596, 776], [664, 712]], { w: 2, alpha: 0.5 });
   k.line([[1348, 774], [1296, 714]], { w: 2, alpha: 0.5 });
-  k.stroke([[596, 776], [556, 856], [600, 936], [528, 1016], [552, 1110]], big);
-  k.stroke([[1348, 774], [1408, 856], [1370, 946], [1446, 1026], [1424, 1110]], big);
+  k.stroke([[596, 776], [548, 842], [520, 900], [452, 968], [430, 1040], [360, 1110]], big);
+  k.stroke([[520, 900], [592, 934], [624, 1010]], { ...big, w: 4 });
+  k.stroke([[1348, 774], [1420, 836], [1436, 910], [1516, 962], [1540, 1040], [1620, 1110]], big);
+  k.stroke([[1436, 910], [1378, 952], [1352, 1036]], { ...big, w: 4 });
   for (let i = 0; i < 14; i++) {
     const x = R.r(640, 1320);
     const y = R.r(800, 880);
@@ -1854,7 +1873,7 @@ function summitInk(ox) {
   k.stroke([[1338, 680], [1300, 650], [1286, 622]], { w: 3.4, dry: 0.4, taper: [0.05, 0.4], tip: [0.9, 0.2] });
   for (const [x, y] of [[1440, 660], [1286, 622], [1396, 646]]) for (let j = 0; j < 9; j++) k.line([[x, y], [x + Math.cos(-2.7 + j * 0.3) * 26, y + Math.sin(-2.7 + j * 0.3) * 24]], { w: 1.8, alpha: 0.85 });
   // other peaks, far below
-  for (const [x, y, h, a] of [[150, 1000, 90, 0.4], [330, 1040, 60, 0.3], [1700, 980, 100, 0.4], [1870, 1040, 60, 0.3]]) k.stroke([[x - h, y + h * 0.9], [x - h * 0.3, y + h * 0.2], [x, y], [x + h * 0.4, y + h * 0.3], [x + h, y + h * 0.9]], { w: 3.2, dry: 0.5, alpha: a, taper: [0.2, 0.3], tip: [0.3, 0.2] });
+  for (const [x, y, h, a] of [[120, 1004, 90, 0.4], [1812, 992, 100, 0.4]]) k.stroke([[x - h, y + h * 0.9], [x - h * 0.3, y + h * 0.2], [x, y], [x + h * 0.4, y + h * 0.3], [x + h, y + h * 0.9]], { w: 3.2, dry: 0.5, alpha: a, taper: [0.2, 0.3], tip: [0.3, 0.2] });
   for (const [x, y, w] of [[60, 930, 420], [1520, 900, 440], [-140, 1010, 300], [1640, 1016, 360]]) k.line([[x, y], [x + w * 0.5, y - 5], [x + w, y + 2]], { w: 1.6, alpha: 0.32, jitter: 1.2 });
   return k;
 }
@@ -1907,7 +1926,7 @@ class Daw {
     if (!this.carry) return;
     const [x, y] = this.beak();
     this.carry.wx = x;
-    this.carry.wy = y + 14;
+    this.carry.wy = y + 18;
   }
   draw(ctx, s) {
     const k = this.inks[this.pose === 'perch' ? 'perch' : Math.sin(s.t * 17) > 0 ? 'up' : 'down'];
@@ -2003,6 +2022,8 @@ const GIFTS = {
   },
 };
 
+const GS = 1.3; // how large the gifts are drawn
+
 class Gift {
   constructor(s, kind, name) {
     const sp = GIFTS[kind];
@@ -2017,7 +2038,7 @@ class Gift {
   }
   /** Set down: now it can be touched. */
   rest(s) {
-    this.T = makeTarget(s, this.name, () => [this.wx - s.f.cam + MID, this.wy - 16], 34, () => this.poke(s), 80);
+    this.T = makeTarget(s, this.name, () => [this.wx - s.f.cam + MID, this.wy - 20], 38, () => this.poke(s), 90);
   }
   poke(s) {
     this.wake(s);
@@ -2038,18 +2059,19 @@ class Gift {
     const k = this.ink;
     k.x = this.wx;
     k.y = this.wy - this.hop;
+    k.sx = k.sy = GS;
     k.draw(ctx);
-    const e = this.sp.eyes;
+    const e = [this.sp.eyes[0] * GS, this.sp.eyes[1] * GS];
     const open = this.eye > 0.5 && this._blk > 0 ? 0.12 : this.eye;
-    drawEyes(ctx, this.wx + e[0], this.wy - this.hop + e[1], this.sp.ink ? { s: 0.5, gap: 9, open } : { s: 0.5, gap: 9, open, color: GP, glint: PAL.night });
+    drawEyes(ctx, this.wx + e[0], this.wy - this.hop + e[1], this.sp.ink ? { s: 0.62, gap: 9, open } : { s: 0.62, gap: 9, open, color: GP, glint: PAL.night });
     // it shines, now and then
     const g = Math.pow(Math.max(0, Math.sin(s.t * 1.3 + this.tw)), 12);
     if (g > 0.02) {
       ctx.save();
       ctx.strokeStyle = rgba(PAL.white, g);
       ctx.lineWidth = 1.2;
-      const x = this.wx + 9;
-      const y = this.wy - this.hop - 30;
+      const x = this.wx + 12;
+      const y = this.wy - this.hop - 40;
       ctx.beginPath();
       ctx.moveTo(x - 7 * g, y);
       ctx.lineTo(x + 7 * g, y);
@@ -2064,18 +2086,26 @@ class Gift {
 /** The jackdaw comes in from the left with a gift, sets it down at (x, y), says so, and is off again. q: how hurried (1 = unhurried). */
 async function bring(s, daw, g, x, y, q = 1, stay = false) {
   const U0 = STOP.summit - MID;
-  Object.assign(daw, { wx: U0 - 120, wy: 380 + (x % 97), pose: 'fly', carry: g, alpha: 1 });
-  await dawFly(s, daw, x - 60, y + 2, 2.3 * q, 110);
+  Object.assign(daw, { wx: U0 - 120, wy: 360 + (x % 97), pose: 'fly', carry: g, alpha: 1, tilt: 0 });
+  await dawFly(s, daw, U0 + 1224, 770, 2.4 * q, 120);
+  daw.flip = 1;
   daw.hop = 0;
-  if (q > 0.8) await s.wait(0.5);
-  // down it goes
-  await s.run(0.16 * q + 0.08, (k) => (daw.tilt = 0.5 * k));
+  if (q > 0.8) await s.wait(0.6);
+  await s.run(0.14, (k) => (daw.tilt = -0.3 * k));
   daw.carry = null;
+  const x0 = g.wx;
+  const y0 = g.wy;
+  const d = Math.abs(x - x0);
+  s.run(0.2, (k) => (daw.tilt = -0.3 * (1 - k)));
+  await s.run(0.26 + d / 900, (k) => {
+    g.wx = x0 + (x - x0) * k;
+    g.wy = y0 + (y - y0) * k - Math.sin(Math.PI * k) * (26 + d * 0.14);
+  });
   g.wx = x;
   g.wy = y;
   g.rest(s);
   s.sfx('clink', { x: x - s.f.cam + MID });
-  await s.run(0.2, (k) => (daw.tilt = 0.5 * (1 - k)));
+  s.run(0.24, (k) => (g.hop = Math.sin(Math.PI * k) * 5)).then(() => (g.hop = 0));
   await dawCaw(s, daw, q > 0.8 ? 2 : 1);
   if (stay) return;
   if (q > 0.8) await s.wait(0.6);
@@ -2089,13 +2119,13 @@ async function friend(s) {
   const top = put(s, summitInk(U0).finish());
   const sky = put(s, makeSky(U0));
   await s.cut(async () => {
-    s.tween(C, { x: MID, y: 520, r: 42 }, 7, ease.io);
+    s.tween(C, { x: 930, y: 520, r: 42 }, 7, ease.io);
     await roll(s, STOP.summit, 7);
     sweep(s);
     await s.wait(2.6);
   });
   const daw = put(s, new Daw(U0 - 120, 400));
-  const slots = [[960, 758], [896, 760], [1024, 758], [832, 760], [1088, 758], [928, 734], [992, 734], [864, 736], [1056, 734]];
+  const slots = [[1086, 754], [1008, 754], [930, 754], [852, 756], [774, 756], [1047, 730], [969, 730], [891, 730], [813, 732]];
   const kinds = ['mirror', 'coin', 'key', 'spoon', 'bell', 'cog', 'bead', 'lens', 'thimble'];
   const gifts = [];
   const warm = (g, by) => {
@@ -2187,6 +2217,25 @@ function roomInk(ox) {
   const thin = { w: 2.2, alpha: 0.85 };
   const L = (a, b, o = thin) => k.line([a, lerp2(a, b, 0.5), b], o);
   const S = (a, b, o = beam) => k.stroke([a, lerp2(a, b, 0.5), b], o);
+  const quad = (g, pts, col) => {
+    g.fillStyle = col;
+    g.beginPath();
+    pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+    g.closePath();
+    g.fill();
+  };
+  // lamplight: the floor and the two walls are a paler blue than the night outside
+  k.paint(
+    (g) => {
+      quad(g, [pr(0, 0), pr(620, 0), pr(620, 360), pr(0, 360)], rgba('#3c5c92', 0.5));
+      quad(g, [pr(0, 0), pr(620, 0), pr(620, 0, 200), pr(0, 0, 200)], rgba('#3c5c92', 0.3));
+      quad(g, [pr(0, 0), pr(0, 360), pr(0, 360, 200), pr(0, 0, 200)], rgba('#3c5c92', 0.2));
+    },
+    218,
+    266,
+    1044,
+    790,
+  );
   // the floor
   S(pr(0, 0), pr(620, 0), { ...beam, w: 3.4 });
   S(pr(0, 0), pr(0, 360), { ...beam, w: 3.4 });
@@ -2390,7 +2439,7 @@ async function newest(s, v) {
   const { daw, gifts } = v;
   const shard = new Gift(s, 'shard', 'shard');
   await s.cut(async () => {
-    await bring(s, daw, shard, U0 + 960, 790, 1, true);
+    await bring(s, daw, shard, U0 + 1150, 772, 1, true);
     await s.wait(0.5);
   });
   const flank = put(s, flankInk(Z0).finish());
@@ -2547,23 +2596,16 @@ export default {
       if (T.glow < 0.01) continue;
       const [x, y] = T.pos();
       const b = 0.5 + 0.5 * Math.sin(s.t * 2.1);
-      glow(ctx, x, y, T.glowR * (1 + 0.05 * b), T.cold ? '#aab6cc' : LIGHT, (T.cold ? 0.2 : 0.34) * T.glow * (0.55 + 0.45 * b));
-      if (T.cold) continue;
+      glow(ctx, x, y, T.glowR * (1 + 0.05 * b), T.cold ? '#aab6cc' : LIGHT, (T.cold ? 0.24 : 0.5) * T.glow * (0.55 + 0.45 * b));
+      // and a ring opens from it, slowly, again and again: here
       ctx.save();
-      ctx.strokeStyle = GP;
-      ctx.lineWidth = 1.3;
-      for (let i = 0; i < 5; i++) {
-        const a = s.t * 0.35 + i * 1.2566 + T.name.length;
-        const r = T.glowR * (0.62 + 0.1 * Math.sin(s.t * 0.7 + i * 2));
-        const tw = Math.pow(0.5 + 0.5 * Math.sin(s.t * 2.6 + i * 1.9), 2) * T.glow;
-        const px = x + Math.cos(a) * r;
-        const py = y + Math.sin(a) * r * 0.8;
-        ctx.globalAlpha = tw * 0.9;
+      ctx.strokeStyle = T.cold ? PAL.white : GP;
+      ctx.lineWidth = 1.4;
+      for (const ph of [0, 0.5]) {
+        const u = (s.t * 0.36 + ph) % 1;
+        ctx.globalAlpha = Math.sin(Math.PI * u) * (T.cold ? 0.28 : 0.5) * T.glow;
         ctx.beginPath();
-        ctx.moveTo(px - 5 * tw, py);
-        ctx.lineTo(px + 5 * tw, py);
-        ctx.moveTo(px, py - 5 * tw);
-        ctx.lineTo(px, py + 5 * tw);
+        ctx.arc(x, y, T.glowR * (0.28 + 0.6 * u), 0, TAU);
         ctx.stroke();
       }
       ctx.restore();
