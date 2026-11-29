@@ -146,13 +146,14 @@ registerIcon('waters:bucket', (c) => {
 });
 registerIcon('waters:home', (c) => {
   // the window, and the hearth behind it
+  c.save();
+  c.beginPath();
+  c.rect(-20, -12, 40, 34);
+  c.clip();
   c.fillStyle = PAL.inkWarm;
   c.fillRect(-20, -12, 40, 34);
   glow(c, -8, 20, 30, PAL.ember, 0.9);
-  c.clearRect(-32, 22, 64, 12);
-  c.clearRect(-32, -32, 12, 64);
-  c.clearRect(20, -32, 12, 64);
-  c.clearRect(-32, -32, 64, 20);
+  c.restore();
   pen(c, 4, PAL.woodDark);
   c.strokeRect(-20, -12, 40, 34);
   pen(c, 5, PAL.wood);
@@ -677,7 +678,7 @@ class FlyShard extends Actor {
 
 class Firefly extends Actor {
   constructor(i, home, o = {}) {
-    super({ name: 'firefly' + i, light: true, z: 6000 + i, cursor: 'take', x: home.x, y: home.y });
+    super({ name: 'firefly' + i, light: true, z: 7600 + i, cursor: 'take', x: home.x, y: home.y }); // over the shard's own glow, so they show when they carry it
     const R = rng(900 + i * 17);
     this.i = i;
     this.home = home;
