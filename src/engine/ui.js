@@ -37,18 +37,27 @@ export class UI {
 
   click(x, y) {
     if (!this.visible) return false;
-    if (Math.hypot(x - SEAL.x, y - SEAL.y) < SEAL.r + 12) {
+    // a finger is blunter than a pointer, and on a phone the whole stage is small: give touches a wider mark
+    const touch = this.game.pointer.touch;
+    if (Math.hypot(x - SEAL.x, y - SEAL.y) < (touch ? 84 : SEAL.r + 12)) {
       this.wantOpen = !this.wantOpen;
       this.game.audio?.sfx?.('seal');
       return true;
     }
     if (this.wantOpen) {
+      let best = -1;
+      let bd = touch ? 60 : 36;
       for (let i = 0; i < BUTTONS.length; i++) {
         const b = this.buttonPos(i);
-        if (Math.hypot(x - b.x, y - b.y) < b.r + 8) {
-          this.act(BUTTONS[i]);
-          return true;
+        const d = Math.hypot(x - b.x, y - b.y);
+        if (d < bd) {
+          bd = d;
+          best = i;
         }
+      }
+      if (best >= 0) {
+        this.act(BUTTONS[best]);
+        return true;
       }
       this.wantOpen = false;
     }
