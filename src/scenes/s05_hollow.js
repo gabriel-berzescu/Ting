@@ -263,7 +263,7 @@ function paintFar(g, o = {}) {
     dots(g, SKY.x + Math.cos(a) * 250, SKY.y - 30 + Math.sin(a) * 150, { n: 12, rx: 50, ry: 30, size: [2.5, 6], color: PAL.pine, alpha: [0.25, 0.6], seed: i + 200 });
   }
   // shafts of afternoon light through the gap
-  if (o.shafts !== false) for (const sh of SHAFTS) wash(g, shaftPoly(sh), { color: PAL.paperLight, alpha: sh[4], spread: 0.012, layers: 10, seed: sh[0], grain: 0.1, fade: { from: [0, 60], to: [0, 700], a0: 0.85, mid: 1, a1: 0.3 } });
+  if (o.shafts !== false) for (const sh of SHAFTS) wash(g, shaftPoly(sh), { color: PAL.paperLight, alpha: sh[4], spread: 0.012, layers: 10, seed: sh[0], grain: 0.1, fade: { from: [0, 50], to: [0, 700], a0: 0, mid: 1, midAt: 0.22, a1: 0.3 } });
   mist(g, { x: 900, y: 628, w: 2300, h: 120, seed: 3, alpha: 0.9 });
   mist(g, { x: 300, y: 430, w: 900, h: 90, seed: 6, alpha: 0.4 });
 }
@@ -325,7 +325,7 @@ function paintFloor(g, o = {}) {
   // the dry places (healed by the time of the night scene)
   for (const [G, healed] of [[GAP1, o.healed], [GAP2, o.healed]]) {
     if (healed) {
-      moss(g, G.x, G.y + 2, 120, { h: 11, seed: G.x });
+      greenPatch(g, G);
       continue;
     }
     wash(g, ellipsePoly(G.x, G.y, 64, 15, 14), { color: PAL.clay, alpha: 0.85, spread: 0.06, seed: G.x, grain: 0.5 });
@@ -342,6 +342,14 @@ function paintFloor(g, o = {}) {
     const x = R.r(-40, 1560);
     grass(g, x, BACK(x) + R.r(0, 10), { n: R.i(3, 6), h: R.r(14, 34), seed: i + 90, alpha: 0.7 });
   }
+}
+
+/** A dry place, healed: green again. */
+function greenPatch(g, G) {
+  wash(g, ellipsePoly(G.x, G.y, 66, 16, 14), { color: mix(PAL.moss, PAL.paperLight, 0.25), alpha: 0.9, spread: 0.06, seed: G.x, grain: 0.5 });
+  dots(g, G.x, G.y, { n: 16, rx: 54, ry: 10, size: [1.4, 3.4], color: PAL.mossDeep, alpha: [0.35, 0.7], seed: G.x + 1 });
+  grass(g, G.x - 40, G.y + 6, { n: 4, h: 14, seed: G.x });
+  grass(g, G.x + 44, G.y + 2, { n: 3, h: 12, seed: G.x + 2 });
 }
 
 function paintLog(g) {
@@ -862,7 +870,7 @@ class Mycelium extends Actor {
       const [a1, b0] = this.extent(e);
       const whole = e.grown >= 1;
       if (!e.hidden) {
-        ctx.strokeStyle = night ? rgba(FOX, 0.34 + 0.3 * e.hold) : rgba(PAL.paperLight, 0.86);
+        ctx.strokeStyle = night ? rgba(FOX, 0.34 + 0.3 * e.hold) : rgba(PAL.paperDark, 0.78);
         ctx.lineWidth = e.w;
         if (whole) {
           this._trace(ctx, e, 0, e.len);
@@ -900,8 +908,8 @@ class Mycelium extends Actor {
         ctx.moveTo(e.pts[i][0], e.pts[i][1]);
         for (let k = i + 1; k <= j; k++) ctx.lineTo(e.pts[k][0], e.pts[k][1]);
         const a = q / 5;
-        ctx.strokeStyle = rgba(PAL.goldPale, a * 0.22);
-        ctx.lineWidth = e.w * 5;
+        ctx.strokeStyle = rgba(PAL.goldPale, a * 0.3);
+        ctx.lineWidth = e.w * 6;
         ctx.stroke();
         ctx.strokeStyle = rgba(PAL.paperLight, a * 0.95);
         ctx.lineWidth = e.w + 1.6 * a;
@@ -924,10 +932,11 @@ class Mycelium extends Actor {
       for (const h of w.heads) {
         if (h.dead || h.x === undefined) continue;
         const k = w.weak ? 0.6 : 1;
-        glow(ctx, h.x, h.y, 30 * k, PAL.goldPale, 0.85);
+        glow(ctx, h.x, h.y, 54 * k, PAL.goldPale, 0.8);
+        glow(ctx, h.x, h.y, 18 * k, PAL.paperLight, 0.95);
         ctx.fillStyle = PAL.paperLight;
         ctx.beginPath();
-        ctx.arc(h.x, h.y, 4.2 * k, 0, TAU);
+        ctx.arc(h.x, h.y, 5 * k, 0, TAU);
         ctx.fill();
       }
     }
@@ -1933,7 +1942,7 @@ class Hedgehog extends Actor {
   constructor(s, o = {}) {
     super({ name: 'hedgehog', x: GAP2.x, y: GAP2.y + 2, dir: -1, ...o });
     this.s = s;
-    this.out = 0; // 0 a ball, 1 nose and feet out
+    this.out = 0.3; // 0 a ball, 0.3 asleep with its nose showing, 1 nose and feet out
     this.awake = false;
     this.walking = false;
     this.phase = 0;
@@ -2010,7 +2019,7 @@ class Hedgehog extends Actor {
     ctx.translate(this.x + Math.sin(t * 46) * 2.5 * this.shiver, this.y);
     ctx.scale(this.dir, 1);
     // feet
-    if (o > 0.3) {
+    if (o > 0.5) {
       ctx.strokeStyle = PAL.ink;
       ctx.lineWidth = 3.4;
       ctx.lineCap = 'round';
@@ -2034,13 +2043,12 @@ class Hedgehog extends Actor {
       ctx.fill();
       // an ear
       quickBlob(ctx, [[34, -44], [42, -52], [48, -42], [42, -36]], PAL.umber);
-      if (o > 0.6) drawEyes(ctx, nx - 12, -30 + bob, { s: 0.85, gap: 0.1, open: this.blink > 0 ? 1 : 0.1, mood: this.mood || 'calm' });
+      drawEyes(ctx, nx - 12, -30 + bob, { s: 0.85, gap: 0.1, open: o > 0.6 ? (this.blink > 0 ? 1 : 0.1) : 0, mood: this.mood || 'calm' });
     }
     // the ball of spines, breathing
     const br = 1 + Math.sin(t * (this.awake ? 3 : 1.3)) * 0.018;
     ctx.scale(1 - this._q * 0.6, (1 + this._q) * br * (1 - 0.1 * o));
     this.body.draw(ctx);
-    if (o < 0.4) drawEyes(ctx, 26, -22, { s: 1, gap: 19, open: 0 });
     ctx.restore();
   }
 }
@@ -2085,7 +2093,7 @@ function makeHedgehog(s, o = {}) {
     hog.dir = 1;
     s.voice('hedgehog', 'happy', { x: hog.x });
     await s.wait(0.5);
-    await s.tween(hog, { out: 0 }, 0.6, ease.io);
+    await s.tween(hog, { out: 0.3 }, 0.6, ease.io);
     hog.awake = false;
     s.think(hog, ['zzz'], { dur: 1.4 });
   };
@@ -2160,7 +2168,7 @@ async function healGap(s, i) {
   s.sfx('glint', { x: m.x });
   f[key] = true;
   f.needElder = true;
-  s.paintOn('mid', (g) => moss(g, gap.x, gap.y + 2, 120, { h: 11, seed: gap.x }));
+  s.paintOn('mid', (g) => greenPatch(g, gap));
   await gap.sprout.pop();
   s.stinger('step');
   s.ting.emote('joy');
