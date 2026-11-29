@@ -910,6 +910,19 @@ export default {
       else await ringAlone(s);
     };
 
+    // the great trunk answers a knock
+    s.actor({
+      name: 'trunk',
+      x: 1790,
+      y: 380,
+      z: 2,
+      hit: (px, py) => px > HOLLOW.trunkL(py) + 6 && py < 740,
+      onClick: (sc, a, p) => {
+        s.sfx('tap', { x: p.x });
+        s.burst('dust', p.x, p.y, { n: 3, spread: 10, color: PAL.umber, light: true });
+      },
+    });
+
     // the way out, afterwards
     s.actor({
       name: 'down',

@@ -2222,7 +2222,7 @@ function makeBrackets(s, grown) {
       s.tween(b, { g: 1 }, 0.5, ease.back);
       b.sing();
     };
-    b.touch = () => (f.stairs ? f.goUp(s) : b.sing());
+    b.touch = () => (f.stairs && f.goUp ? f.goUp(s) : b.sing());
     return b;
   });
 }
@@ -2301,7 +2301,6 @@ function makeCritters(s, o = {}) {
       mole.dreamt = false;
     }
   };
-  singerless(mole);
   f.mole = mole;
 
   // the worm, in its run
@@ -2399,7 +2398,6 @@ function makeCritters(s, o = {}) {
     return fd;
   });
 }
-function singerless() {}
 
 registerIcon('hollow:worm', (c, t) => {
   c.strokeStyle = PAL.rouge;
