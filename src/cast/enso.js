@@ -1,5 +1,5 @@
 // The Circle after it has opened (act four): no longer ruled, a single brushed ring with a gap, like the rim of a chipped bowl
-// seen from above. It hangs where the perfect disc hung, and it glows (it is drawn after the scene's tint).
+// seen from above. The gap is at the lower right, where the bowl's chip is. It hangs where the perfect disc hung, and it glows (it is drawn after the scene's tint).
 //
 //   s.add(new Enso({ x: 1290, y: 168, r: 44 }));
 //
@@ -28,7 +28,7 @@ export class Enso extends Sprite {
         const c = w / 2;
         // the ring: one stroke, begun heavy at the lower left, running dry as it comes round, stopping short
         const pts = [];
-        const a0 = Math.PI * 0.72;
+        const a0 = 0.95; // just past the gap, lower right
         const a1 = a0 + TAU - 0.62;
         for (let a = a0; a <= a1; a += 0.14) {
           const k = (a - a0) / (a1 - a0);

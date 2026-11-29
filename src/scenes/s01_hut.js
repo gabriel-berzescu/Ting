@@ -31,6 +31,7 @@ const KETTLE = { x: 420, y: 630 }; // where the kettle sits
 const SHELF = { x0: 1362, x1: 1800, y: 420 };
 const JAR = { x: 1470, y: 872 };
 const SCROLL = { x: 560, y: 150, w: 170, h: 470 };
+const SKY = { x: 1060, y: 292, r: 21 }; // the Circle, seen through the window
 
 registerIcon('ladle', (c) => {
   c.strokeStyle = PAL.ink;
@@ -118,10 +119,11 @@ function solid(g, poly, color) {
   g.restore();
 }
 
-function paintOutside(g) {
+/** o.circle: false leaves the Circle out (the last scene hangs the opened one there). */
+function paintOutside(g, o = {}) {
   // what the window shows: the mountain in morning mist, and above it the Circle
   wash(g, [[WIN.x - 60, WIN.y - 60], [WIN.x + WIN.w + 60, WIN.y - 60], [WIN.x + WIN.w + 60, WIN.y + WIN.h + 60], [WIN.x - 60, WIN.y + WIN.h + 60]], { color: PAL.waterPale, alpha: 0.3, spread: 0.02, seed: 2 });
-  theCircle(g, 1060, 292, 21, { sky: 0.6, seed: 2 });
+  if (o.circle !== false) theCircle(g, SKY.x, SKY.y, SKY.r, { sky: 0.6, seed: 2 });
   mountain(g, { peaks: [[1050, 132, 86], [930, 80, 80], [1160, 70, 70]], baseY: 470, color: PAL.indigo, alpha: 0.55, seed: 21, texture: 0.3, steep: 1.7, x0: 800, x1: 1220 });
   mist(g, { x: 1010, y: 448, w: 460, h: 60, seed: 3, alpha: 0.9 });
 }
@@ -291,7 +293,11 @@ class Hand extends Actor {
     const nx = -dy / d;
     const ny = dx / d;
     const sleeve = (w0, w1, col) => {
-      ctx.fillStyle = col;
+      const gr = ctx.createLinearGradient(x + 30, y - 46, x + 30 + dx * -0.62, y - 46 + dy * -0.62);
+      gr.addColorStop(0, rgba(col, 1));
+      gr.addColorStop(0.5, rgba(col, 0.9));
+      gr.addColorStop(1, rgba(col, 0));
+      ctx.fillStyle = gr;
       ctx.beginPath();
       ctx.moveTo(ax + nx * w0, ay + ny * w0);
       ctx.quadraticCurveTo((ax + x) / 2 + nx * w0 * 1.1, (ay + y) / 2 + ny * w0 * 1.1 + 30, x + nx * w1 + 30, y - 46 + ny * w1);
@@ -308,8 +314,8 @@ class Hand extends Actor {
     ctx.lineCap = 'round';
     for (const o of [-40, 6, 44]) {
       ctx.beginPath();
-      ctx.moveTo(ax + nx * o + dx * 0.25, ay + ny * o + dy * 0.25);
-      ctx.quadraticCurveTo(ax + nx * o * 0.9 + dx * 0.6, ay + ny * o * 0.9 + dy * 0.6 + 22, x + nx * o * 0.6 + 30, y - 60 + ny * o * 0.6);
+      ctx.moveTo(ax + nx * o + dx * 0.62, ay + ny * o + dy * 0.62);
+      ctx.quadraticCurveTo(ax + nx * o * 0.9 + dx * 0.8, ay + ny * o * 0.9 + dy * 0.8 + 14, x + nx * o * 0.6 + 30, y - 60 + ny * o * 0.6);
       ctx.stroke();
     }
     ctx.strokeStyle = rgba(PAL.ink, 0.55);
@@ -525,17 +531,15 @@ function makeHearth(s) {
         s.f.fire = true;
         s.ambience({ room: 0.4, fire: 0.6, bubbles: 0.5 });
         await s.wait(0.6);
-        // and the kettle comes to the boil
-        const k = s.f.kettle;
-        k.wake(6);
-        k.mood = 'surprised';
-        s.voice('kettle', 'surprised', { x: KETTLE.x });
-        await s.wait(0.7);
-        s.f.boiling = true;
-        k.mood = 'happy';
-        s.sfx('whistle', { x: KETTLE.x });
-        s.stinger('step');
-        await t.emote('joy');
+        if (s.f.kettleDry) {
+          // a fire, and nothing in the kettle
+          const k = s.f.kettle;
+          k.poke(s, 'sad');
+          await s.think(k, ['drop', 'q'], { up: 260 });
+        } else {
+          await boil(s);
+          await t.emote('joy');
+        }
       } else if (!s.f.fire) {
         stove.poke(s, 'grumpy');
         await s.think(stove, ['coal', 'q'], { up: 250 });
@@ -647,6 +651,19 @@ function makeHearth(s) {
       });
     },
   });
+}
+
+/** The kettle comes to the boil: its lid starts to dance. */
+async function boil(s) {
+  const k = s.f.kettle;
+  k.wake(6);
+  k.mood = 'surprised';
+  s.voice('kettle', 'surprised', { x: KETTLE.x });
+  await s.wait(0.7);
+  s.f.boiling = true;
+  k.mood = 'happy';
+  s.sfx('whistle', { x: KETTLE.x });
+  s.stinger('step');
 }
 
 async function rideTheLid(s) {
@@ -1385,3 +1402,9 @@ async function firstTouch(s) {
     t.lookAt(null);
   });
 }
+
+/**
+ * The hut's parts, for scene 16 (the same room at the next dawn). The makers read and write their state on s.f
+ * (fire, boiling, kettleDry, stove, kettle, lid, cups, ladle, hand).
+ */
+export const HUT = { WIN, SILL, FLOOR, TABLE, STOVE, KETTLE, SHELF, JAR, SCROLL, SKY, paintOutside, paintRoom, paintFurniture, paintScroll, makeCups, makeHearth, makeShelfThings, Ladle, Hand, boil, solid };

@@ -23,7 +23,7 @@ export class UI {
 
   get visible() {
     const sc = this.game.scene;
-    return !!sc && sc.def.ui !== false && !(this.game.cards && this.game.cards.active);
+    return !!sc && sc.def.ui !== false && !sc.f.hideUi && !(this.game.cards && this.game.cards.active);
   }
 
   buttonPos(i) {
@@ -166,21 +166,26 @@ export class UI {
     if (p.seen && !p.touch && mode !== 'none' && !g.params.has('nocursor')) {
       const busy = sc && (sc.busy || g._switching);
       const r = (mode === 'halo' ? 16 : 8) + this.hoverK * 9 + (p.down ? -3 : 0) + Math.sin(this.t * 3) * this.hoverK * 1.2;
+      // once the Circle has opened, so has its attention: the ring has a gap, like a chipped rim
+      const open = sc && (sc.def.act === 4 || sc.def.cursor === 'open' || sc.f.cursorOpen);
+      const a0 = open ? 0.95 : 0;
+      const a1 = open ? 0.95 + TAU - 0.75 : TAU;
       ctx.globalAlpha = busy ? 0.35 : 0.95;
       ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
       ctx.strokeStyle = rgba(night ? PAL.nightDeep : PAL.ink, 0.28);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r, 0, TAU);
+      ctx.arc(p.x, p.y, r, a0, a1);
       ctx.stroke();
       ctx.lineWidth = 2.6;
       ctx.strokeStyle = PAL.white;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r, 0, TAU);
+      ctx.arc(p.x, p.y, r, a0, a1);
       ctx.stroke();
       ctx.lineWidth = 1;
       ctx.strokeStyle = PAL.gold;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r + 1.8, 0, TAU);
+      ctx.arc(p.x, p.y, r + 1.8, a0, a1);
       ctx.stroke();
     }
     ctx.restore();

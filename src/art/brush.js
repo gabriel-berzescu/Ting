@@ -463,10 +463,19 @@ export function wash(ctx, poly, o = {}) {
         gr.addColorStop(1, `rgba(0,0,0,${a1})`);
         s.globalCompositeOperation = 'destination-in';
         s.fillStyle = gr;
-        s.save();
-        s.setTransform(1, 0, 0, 1, 0, 0);
-        s.fillRect(box.bx, box.by, box.bw, box.bh);
-        s.restore();
+        // filled in the layer's own coordinates, so the fade follows the context's transform (a sprite's scale, a mirror)
+        let fx0 = Infinity;
+        let fy0 = Infinity;
+        let fx1 = -Infinity;
+        let fy1 = -Infinity;
+        for (const p of poly) {
+          fx0 = Math.min(fx0, p[0]);
+          fy0 = Math.min(fy0, p[1]);
+          fx1 = Math.max(fx1, p[0]);
+          fy1 = Math.max(fy1, p[1]);
+        }
+        const fp = maxEdge * spread * 3 + 40;
+        s.fillRect(fx0 - fp, fy0 - fp, fx1 - fx0 + fp * 2, fy1 - fy0 + fp * 2);
         s.globalCompositeOperation = 'source-over';
       }
       biteGrain(s, box, grain);

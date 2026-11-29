@@ -235,6 +235,10 @@ export class Scene {
   music(spec, o) {
     return this._audio('music', spec, o);
   }
+  /** The room everything sounds in: s.space('room' | 'open' | 'forest' | 'cave' | 'heights' | 'void' | 'dry'). */
+  space(name, fade) {
+    return this._audio('space', name, fade);
+  }
   /** A short musical figure for a moment: s.stinger('solve' | 'step' | 'wonder' | 'arrive'). */
   stinger(name, o) {
     return this._audio('stinger', name, o);
