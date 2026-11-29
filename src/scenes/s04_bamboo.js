@@ -33,7 +33,7 @@ import { registerIcon } from '../engine/icons.js';
 import { Jackdaw } from '../cast/jackdaw.js';
 import { PerfectThing, PERFECT, perfectPen } from '../cast/perfect.js';
 
-const CIRCLE = { x: 1492, y: 170, r: 54 };
+const CIRCLE = { x: 1318, y: 158, r: 54 };
 const GROUND = 890;
 const PHRASE = ['jue', 'zhi', 'yu', 'zhi'];
 const DEG = { gong: 0, shang: 1, jue: 2, zhi: 3, yu: 4 };
@@ -42,20 +42,20 @@ const CUT = { x: 1210, top: 722, w: 78 };
 const ROCK = { x: 1108, top: 800 };
 const DRIP = { x: 344, y: 646 }; // the tip of the old rock's nose
 const PERCH = { x: 1292, y: 476 };
-const STUB = { x: 1468, y: 560 }; // the broken stalk the jackdaw sits on
+const STUB = { x: 1492, y: 560 }; // the broken stalk the jackdaw sits on
 const ringAt = (i) => ({ x: 1030 + i * 47, y: 604 - (DEG[PHRASE[i]] - 2) * 44 });
 
 const GREEN = PAL.bambooGreen;
 const STALKS = [
   { name: 'gong', x: 560, tone: 'gong', lean: -0.075, w: 74, col: mix(GREEN, PAL.gamboge, 0.2), seed: 3, seg: 200, twigs: [[2, -1, 96], [3, 1, 80]] },
   { name: 'jue', x: 770, tone: 'jue', lean: -0.042, w: 66, col: GREEN, seed: 7, seg: 176, twigs: [[3, -1, 88]] },
-  { name: 'yu', x: 1404, tone: 'yu', lean: 0.062, w: 58, col: mix(GREEN, PAL.pine, 0.4), seed: 11, seg: 158, twigs: [[4, 1, 90], [3, -1, 60]] },
+  { name: 'yu', x: 1404, tone: 'yu', lean: 0.045, w: 58, col: mix(GREEN, PAL.pine, 0.4), seed: 11, seg: 158, twigs: [[4, 1, 90], [3, -1, 60]] },
 ];
 const LEANERS = [
-  { x: 1556, rot: 0.47, up: 0.05, w: 50, seed: 21, col: mix(GREEN, PAL.ochre, 0.25) },
-  { x: 1628, rot: 0.68, up: 0.1, w: 44, seed: 23, col: mix(GREEN, PAL.moss, 0.3) },
-  { x: 1806, rot: -0.5, up: -0.04, w: 48, seed: 25, col: mix(GREEN, PAL.ochre, 0.15) },
-  { x: 1890, rot: -0.72, up: -0.09, w: 42, seed: 27, col: mix(GREEN, PAL.pine, 0.2) },
+  { x: 1540, rot: 0.36, up: -0.07, w: 50, seed: 21, col: mix(GREEN, PAL.ochre, 0.25) },
+  { x: 1612, rot: 0.56, up: -0.035, w: 44, seed: 23, col: mix(GREEN, PAL.moss, 0.3) },
+  { x: 1800, rot: -0.2, up: 0.04, w: 48, seed: 25, col: mix(GREEN, PAL.ochre, 0.15) },
+  { x: 1900, rot: -0.42, up: 0.085, w: 42, seed: 27, col: mix(GREEN, PAL.pine, 0.2) },
 ];
 
 registerIcon('stump', (c) => {
@@ -223,7 +223,7 @@ function paintStands(g) {
 
 function paintNear(g) {
   // the roof of leaves, close to the eye and dark; it stays clear of the opening where the Circle is
-  for (const [x, y, n, leaf, dir, seed] of [[40, -30, 8, 230, 1.2, 1], [330, -50, 7, 200, 1.6, 2], [650, -70, 6, 170, 1.4, 3], [1010, -70, 7, 190, 1.75, 4], [1270, -80, 5, 150, 1.9, 5], [1760, -60, 7, 210, 1.5, 6], [1950, 40, 7, 220, 2.2, 7]]) {
+  for (const [x, y, n, leaf, dir, seed] of [[40, -30, 8, 230, 1.2, 1], [330, -50, 7, 200, 1.6, 2], [650, -70, 6, 170, 1.4, 3], [1010, -70, 7, 190, 1.75, 4], [1500, -80, 6, 170, 1.3, 5], [1760, -60, 7, 210, 1.5, 6], [1950, 40, 7, 220, 2.2, 7]]) {
     stroke(g, [[x - Math.cos(dir) * 140, y - Math.sin(dir) * 60 - 40], [x, y]], { w: 6, color: PAL.inkWarm, alpha: 0.9, dry: 0.3, taper: [0, 0.4], seed });
     spray(g, x, y, { n, leaf, dir, seed, fan: 1.7 });
   }
@@ -738,6 +738,7 @@ async function celebrate(s) {
   await s.cut(async () => {
     const t = s.ting;
     await s.wait(0.7);
+    await s.until(() => !f.singing);
     t.lookAt(PERCH.x, PERCH.y);
     f.oriole.hopJoy();
     await sing(s, { along: true });
@@ -1277,9 +1278,9 @@ class Shafts extends Actor {
     super({ name: 'shafts', z: 9000, light: true });
     this.sc = sc;
     this.beams = [
-      { x0: 470, w0: 60, x1: 250, w1: 170, a: 0.12 },
-      { x0: 930, w0: 80, x1: 640, w1: 230, a: 0.14 },
-      { x0: 1250, w0: 46, x1: 1010, w1: 150, a: 0.1 },
+      { x0: 470, w0: 60, x1: 250, w1: 170, a: 0.2 },
+      { x0: 930, w0: 80, x1: 640, w1: 230, a: 0.24 },
+      { x0: 1250, w0: 46, x1: 1010, w1: 150, a: 0.18 },
       { x0: 1840, w0: 110, x1: 1600, w1: 300, a: 0, gate: true },
     ];
     const R = rng(1313);
@@ -1298,7 +1299,7 @@ class Shafts extends Actor {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
     this.beams.forEach((b, i) => {
-      const a = (b.gate ? 0.2 * glow : b.a * (1 + glow * 0.3)) * (0.82 + 0.18 * Math.sin(t * 0.5 + i * 2));
+      const a = (b.gate ? 0.3 * glow : b.a * (1 + glow * 0.3)) * (0.82 + 0.18 * Math.sin(t * 0.5 + i * 2));
       if (a <= 0.003) return;
       const g = ctx.createLinearGradient(0, -40, 0, 960);
       g.addColorStop(0, `rgba(255,248,214,${a * 1.2})`);
@@ -1368,7 +1369,7 @@ function makeCanopy(s) {
 export default {
   id: 'bamboo',
   act: 1,
-  tint: { color: '#cfe2b2', alpha: 0.6 },
+  tint: { color: '#cfe2b2', alpha: 0.48 },
 
   paint(P) {
     paintFar(P.far);

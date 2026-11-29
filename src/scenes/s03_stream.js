@@ -320,8 +320,8 @@ function paintLand(g) {
   // the path on the far side, up and out to the right
   wash(g, [[1352, 892], [1500, 884], [1640, 880], [1740, 852], [1850, 812], [1990, 760], [1990, 830], [1880, 870], [1760, 908], [1640, 938], [1480, 944], [1350, 938]], { color: PAL.paperLight, alpha: 0.5, spread: 0.08, seed: 7, grain: 0.4 });
   // ---- the water: mostly bare paper, a breath of colour, darker under the far bank
-  water(g, WATER, { color: PAL.waterPale, alpha: 0.42, seed: 5, lines: 0 });
-  wash(g, [[1345, 900], [1325, 820], [1240, 750], [1080, 694], [860, 650], [620, 622], [400, 604], [400, 616], [620, 640], [850, 676], [1050, 730], [1190, 800], [1250, 900], [1240, 1140], [1250, 1140], [1300, 1030], [1335, 950]], { color: PAL.water, alpha: 0.3, spread: 0.02, seed: 8, grain: 0.3 });
+  water(g, WATER, { color: PAL.waterPale, alpha: 0.36, seed: 5, lines: 0 });
+  wash(g, [[1345, 900], [1325, 820], [1240, 750], [1080, 694], [860, 650], [620, 622], [400, 604], [400, 616], [620, 640], [850, 676], [1050, 730], [1190, 800], [1250, 900], [1240, 1140], [1250, 1140], [1300, 1030], [1335, 950]], { color: PAL.water, alpha: 0.24, spread: 0.02, seed: 8, grain: 0.3 });
   wash(g, [[826, 1140], [792, 1040], [764, 960], [760, 940], [860, 990], [900, 1140]], { color: PAL.water, alpha: 0.16, spread: 0.06, seed: 9 });
   // ---- the near bank
   const nearLand = [...NEAR_SHORE, [-60, 1140]];
