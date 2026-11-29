@@ -35,10 +35,10 @@ const CIRCLE = { x: 1250, y: 132, r: 300 };
 const HORIZON = 640; // the far edge of the garden
 const KERB = (y) => 240 + (1080 - y) * 0.14; // its left edge: left of this the mountain is still alive
 const PATH_Y = 938; // where the bowl's feet go
-const PLINTH = { x: 1250, y: 884, w: 430, h: 56, depth: 34 }; // the foot of its front face; depth: how much of its top we see
-const ROWS = [PLINTH.y - PLINTH.h - 22, PLINTH.y - PLINTH.h - 5]; // where the gifts stand: back row, front row
-const COLS = 7;
-const colX = (i) => PLINTH.x + (i - (COLS - 1) / 2) * 56;
+const PLINTH = { x: 1250, y: 884, w: 440, h: 50, depth: 58 }; // the foot of its front face; depth: how much of its top we see
+const ROWS = [PLINTH.y - PLINTH.h - 38, PLINTH.y - PLINTH.h - 5]; // where the gifts stand: back row, front row
+const COLS = 7; // places in the front row; the back row has one fewer, and stands in the gaps
+const colX = (i) => PLINTH.x + (i - (COLS - 1) / 2) * 58;
 const SHARD = { x: colX(3), y: ROWS[1] }; // the one empty place: the middle of the front row
 const END = { x: PLINTH.x, y: PATH_Y + 6 }; // where Ting stands at the end
 const AWE = { x: 1030, y: PATH_Y }; // the last stone of the path: as far as it dares, at first
@@ -91,12 +91,14 @@ function paintSky(g) {
   gr.addColorStop(0.6, rgba(PAL.night, 0.74));
   gr.addColorStop(1, rgba(PAL.indigo, 0.56));
   g.fillStyle = gr;
-  g.fillRect(-48, -48, 2016, HORIZON + 96);
+  g.fillRect(-48, -48, 2016, HORIZON + 48);
+  g.fillStyle = rgba(PAL.indigo, 0.56);
+  g.fillRect(-48, HORIZON, 2016, 600);
   // the cloud, far below and far away: level as a table
   g.fillStyle = rgba(PAL.indigoPale, 0.34);
-  g.fillRect(-48, 598, 2016, 90);
+  g.fillRect(-48, 598, 2016, 600);
   g.fillStyle = rgba(PAL.indigoPale, 0.3);
-  g.fillRect(-48, 618, 2016, 70);
+  g.fillRect(-48, 618, 2016, 600);
   g.strokeStyle = rgba(PERFECT.fill, 0.4);
   g.lineWidth = 1;
   g.beginPath();
@@ -188,6 +190,9 @@ function paintGround(g) {
 
 /** The last of the living mountain: the head of the stair at the lower left, outside the kerb. Brushed, as nothing else here is. */
 function paintFringe(g) {
+  // cloud still moves out here: the only breath of mist on the summit
+  mist(g, { x: 60, y: 800, w: 520, h: 120, seed: 11, alpha: 0.5 });
+  mist(g, { x: 10, y: 850, w: 420, h: 100, seed: 12, alpha: 0.6 });
   const edge = [[-60, 880], [40, 866], [130, 872], [KERB(880) - 6, 884]];
   const poly = [...edge, [KERB(1140) - 4, 1140], [-60, 1140]];
   g.save();
@@ -219,8 +224,15 @@ function paintFringe(g) {
   mist(g, { x: 20, y: 1080, w: 520, h: 110, seed: 5, alpha: 0.85 });
 }
 
-function paintNear(g) {
+function paintNear(g, o = {}) {
   // close to the eye: one more sphere, most of it out of the picture, and the breath of the cloud we came up through
+  mist(g, { x: -40, y: 1100, w: 560, h: 120, seed: 8, alpha: 0.9 });
+  if (o.alive) {
+    // (scene 12, once the wave has passed: s.repaint('near', (g) => SUMMIT.paintNear(g, { alive: true })))
+    rock(g, 1800, 1150, 520, 190, { seed: 5, moss: 1, lean: -0.3 });
+    grass(g, 1560, 1090, { n: 7, h: 60, seed: 3, color: PAL.pine });
+    return;
+  }
   g.save();
   g.fillStyle = rgba(PAL.indigo, 0.25);
   g.beginPath();
@@ -228,7 +240,6 @@ function paintNear(g) {
   g.fill();
   g.restore();
   sphere(g, 1790, 1196, 230);
-  mist(g, { x: -40, y: 1100, w: 560, h: 120, seed: 8, alpha: 0.9 });
 }
 
 // ------------------------------------------------------------------ perfect things
@@ -465,6 +476,11 @@ function makeCircle(s) {
       glow(ctx, this.x, this.y, CIRCLE.r * 2.1, PAL.white, 0.2 * this.shine);
       glow(ctx, this.x, this.y, CIRCLE.r * 1.25, PAL.white, 0.25 * this.shine);
       theCircle(ctx, this.x, this.y, CIRCLE.r, { sky: 0 });
+      // and what falls from it onto the gravel
+      ctx.globalCompositeOperation = 'screen';
+      ctx.translate(this.x, PLINTH.y - 10);
+      ctx.scale(1, 0.34);
+      glow(ctx, 0, 0, 560, PAL.white, 0.13 * this.shine);
       ctx.restore();
     },
   });
@@ -676,7 +692,7 @@ function makePlinth(s) {
         // top, then front
         ctx.fillRect(-P.w / 2, -P.h - P.depth, P.w, P.depth);
         ctx.strokeRect(-P.w / 2, -P.h - P.depth, P.w, P.depth);
-        ctx.fillStyle = '#eceae2';
+        ctx.fillStyle = '#dcdedd';
         ctx.fillRect(-P.w / 2, -P.h, P.w, P.h);
         ctx.fillStyle = PERFECT.shade;
         ctx.fillRect(-P.w / 2, -P.h, P.w * 0.2, P.h);
@@ -686,12 +702,10 @@ function makePlinth(s) {
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let i = 0; i <= COLS; i++) {
-          const x = colX(i) - 28;
+          const x = colX(i) - 29 - P.x;
           ctx.moveTo(x, -P.h - P.depth);
           ctx.lineTo(x, -P.h);
         }
-        ctx.moveTo(colX(0) - 28, -P.h - P.depth / 2);
-        ctx.lineTo(colX(COLS) - 28, -P.h - P.depth / 2);
         ctx.stroke();
       },
       path(ctx) {
@@ -705,24 +719,24 @@ function makePlinth(s) {
   let n = 0;
   s.f.gifts = [];
   for (let row = 0; row < 2; row++) {
-    for (let i = 0; i < COLS; i++) {
+    for (let i = 0; i < COLS - (row ? 0 : 1); i++) {
       if (row === 1 && i === 3) continue;
       const G = GIFTS[n++ % GIFTS.length];
       const gift = s.spirit({
         name: 'gift' + (n - 1),
-        x: colX(i) + R.r(-3, 3),
+        x: colX(i + (row ? 0 : 0.5)) + R.r(-3, 3),
         y: ROWS[row],
         z: 100 + row,
         light: true,
         w: 52,
         h: 52,
-        sx0: 0.74,
+        sx0: 0.86,
         rot: R.r(-0.14, 0.14),
         stay: 4,
         mood: 'happy',
         voice: G.name === 'spoon' ? 'spoon' : 'pebble',
-        eyes: { x: G.eye[0], y: G.eye[1], s: G.s ?? 0.56, gap: G.gap ?? 12, color: G.color ?? PAL.ink },
-        hit: { w: 56, h: row ? 44 : 60, ay: row ? 0.7 : 1 },
+        eyes: { x: G.eye[0], y: G.eye[1], s: (G.s ?? 0.56) * 1.12, gap: G.gap ?? 12, color: G.color ?? PAL.ink },
+        hit: { w: 58, h: row ? 50 : 62, ay: row ? 0.8 : 1 },
         paint: G.paint,
         tick() {
           // small things: they are drawn a little under their painted size, and breathe
@@ -850,7 +864,7 @@ async function answer(s) {
   await s.wait(0.25);
   jd.lurch = 0;
   await jd.caw(s, 1);
-  await jd.hopTo(s, colX(6) + 44, PLINTH.y - PLINTH.h - 14, { h: 40, dur: 0.4 });
+  await jd.hopTo(s, colX(6) + 52, PLINTH.y - PLINTH.h - 22, { h: 40, dur: 0.4 });
   jd.dir = -1;
   jd._busy = false;
   for (const g of s.f.gifts) g.lookAt(null);
@@ -969,8 +983,13 @@ const LIVING = {
       hit: { poly: [[-200, -300], [0, -520], [240, -380], [60, -180], [30, 0], [-30, 0], [-40, -180]] },
       bubbleUp: 480,
       paint(g) {
-        pine(g, w * 0.42, h - 8, 520, { seed: 11, lean: 0.24, crooked: 1.7, spread: 0.5, bare: 0.15 });
+        const made = pine(g, w * 0.42, h - 8, 520, { seed: 11, lean: 0.24, crooked: 1.7, spread: 0.5, bare: 0.15 });
         moss(g, w * 0.42 + 10, h - 6, 120, { h: 12, seed: 4 });
+        // its face is on its trunk, wherever the trunk has wandered to
+        const a = made.trunk[2];
+        const b = made.trunk[3];
+        this.eyes.x = (a[0] + b[0]) / 2;
+        this.eyes.y = (a[1] + b[1]) / 2;
       },
     });
   },
@@ -1271,7 +1290,7 @@ function drawLights(ctx, s) {
     ctx.globalCompositeOperation = 'screen';
     ctx.translate(p.x, p.y + 6 * k);
     ctx.scale(1, 1 - 0.66 * k);
-    glow(ctx, 0, 0, 120 + 110 * k, '#fff3d6', 0.06 + 0.3 * k);
+    glow(ctx, 0, 0, 120 + 120 * k, '#fff3d6', 0.06 + 0.5 * k);
     ctx.restore();
   }
 }
@@ -1383,16 +1402,18 @@ export default {
     const b = s.f.beam;
     if (b > 0.001) {
       const t = s.ting;
-      const y0 = CIRCLE.y + CIRCLE.r - 20;
+      const y0 = CIRCLE.y + CIRCLE.r * 0.6; // it begins inside the disc, where it cannot be seen to begin
       const y1 = y0 + (t.rim.y - y0) * b;
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
-      for (let i = 0; i < 5; i++) {
-        const w0 = 230 - i * 34;
-        const w1 = 96 - i * 13;
+      const N = 18;
+      for (let i = 0; i < N; i++) {
+        const u = i / (N - 1);
+        const w0 = 205 * (1 - u * 0.9);
+        const w1 = (70 + 60 * (1 - b)) * (1 - u * 0.9);
         const gr = ctx.createLinearGradient(0, y0, 0, y1);
-        gr.addColorStop(0, rgba(PAL.white, 0.16));
-        gr.addColorStop(0.8, rgba(PAL.white, 0.1 * b));
+        gr.addColorStop(0, rgba(PAL.white, 0.05));
+        gr.addColorStop(0.75, rgba(PAL.white, 0.02 + 0.03 * b));
         gr.addColorStop(1, rgba(PAL.white, 0));
         ctx.fillStyle = gr;
         ctx.beginPath();
