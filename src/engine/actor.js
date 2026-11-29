@@ -168,12 +168,13 @@ export function drawEyes(ctx, x, y, o = {}) {
     ctx.ellipse(px, py, rx, ry, 0, 0, TAU);
     ctx.fill();
     if (open > 0.6) {
+      const was = ctx.globalAlpha;
       ctx.fillStyle = glint;
-      ctx.globalAlpha = 0.92;
+      ctx.globalAlpha = was * 0.92;
       ctx.beginPath();
       ctx.arc(px - 1.2 * s * big, py - 1.9 * s * big, 1.25 * s * big, 0, TAU);
       ctx.fill();
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = was;
       ctx.fillStyle = color;
     }
     if (mood === 'grumpy' || mood === 'sad') {

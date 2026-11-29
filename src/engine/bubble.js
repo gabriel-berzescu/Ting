@@ -67,7 +67,7 @@ export class Bubble extends Actor {
     const outK = Math.max(0, Math.min(1, (this.dur - k) / 0.25));
     const sc = inK * (0.6 + 0.4 * outK);
     let cx = a.x + this.side * (this.w * 0.35 + 30);
-    let cy = a.y - this.up * (a.s ?? 1) - this.hgt / 2;
+    let cy = a.y - this.up * (typeof a.s === 'number' ? a.s : 1) - this.hgt / 2;
     const cam = scene ? scene.cam : { x: 0, y: 0 };
     cx = Math.max(cam.x + this.w / 2 + 20, Math.min(cam.x + 1920 - this.w / 2 - 20, cx));
     cy = Math.max(cam.y + this.hgt / 2 + 20, cy);
@@ -76,7 +76,7 @@ export class Bubble extends Actor {
     ctx.globalAlpha *= outK;
     // the trail of small circles down to the thinker
     const tx = a.x + (cx - a.x) * 0.2;
-    const ty = a.y - this.up * (a.s ?? 1) + 34;
+    const ty = a.y - this.up * (typeof a.s === 'number' ? a.s : 1) + 34;
     for (const [f, r] of [[0.0, 5], [0.45, 8]]) {
       const x = tx + (cx - tx) * f;
       const y = ty + (cy + this.hgt / 2 - 6 - ty) * f + bob * f;
