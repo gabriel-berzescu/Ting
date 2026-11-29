@@ -68,8 +68,9 @@ export class Bubble extends Actor {
     const sc = inK * (0.6 + 0.4 * outK);
     let cx = a.x + this.side * (this.w * 0.35 + 30);
     let cy = a.y - this.up * (a.s ?? 1) - this.hgt / 2;
-    cx = Math.max(this.w / 2 + 20, Math.min(1920 - this.w / 2 - 20, cx));
-    cy = Math.max(this.hgt / 2 + 20, cy);
+    const cam = scene ? scene.cam : { x: 0, y: 0 };
+    cx = Math.max(cam.x + this.w / 2 + 20, Math.min(cam.x + 1920 - this.w / 2 - 20, cx));
+    cy = Math.max(cam.y + this.hgt / 2 + 20, cy);
     const bob = Math.sin(k * 2.2) * 3;
     ctx.save();
     ctx.globalAlpha *= outK;

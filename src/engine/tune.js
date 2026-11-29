@@ -50,8 +50,9 @@ export class Tuner {
     return thing.y - this.topOf(thing) - 70 - (i - 2) * 30;
   }
 
+  /** (x, y) is a point of the screen, as the pointer gives it. */
   begin(x, y) {
-    const th = this.find(x, y);
+    const th = this.find(x + this.s.cam.x, y + this.s.cam.y);
     if (!th || !this.isPerfect(th)) return false;
     this.demo = null;
     this.cur = { thing: th, y0: y, i: -1, hold: 0 };
@@ -107,6 +108,7 @@ export class Tuner {
     const want = TONE_ORDER.indexOf(tone);
     const col = toneLight(tone);
     ctx.save();
+    ctx.translate(-s.cam.x, -s.cam.y);
     for (let i = 0; i < 5; i++) {
       const y = this.lineY(th, i);
       ctx.strokeStyle = i === want ? rgba(col, 0.9) : rgba(PAL.goldPale, 0.4);
@@ -157,8 +159,8 @@ export class Tuner {
   async solve(thing, px, py) {
     const s = this.s;
     const p = s.game.pointer;
-    const x = px ?? thing.x;
-    const y = py ?? thing.y - this.topOf(thing) * 0.45;
+    const x = (px ?? thing.x) - s.cam.x;
+    const y = (py ?? thing.y - this.topOf(thing) * 0.45) - s.cam.y;
     Object.assign(p, { x, y, down: true, seen: true, downX: x, downY: y });
     if (!this.begin(x, y)) {
       p.down = false;

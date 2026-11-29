@@ -285,7 +285,7 @@ export class Spirit extends Sprite {
     this.sx = 1 - this._q * 0.7;
     this.rot = this.baseRot + this._w * 0.12;
     // eyes follow the pointer, lazily, or a given point
-    const p = this._lookAt || (scene && scene.game.pointer.seen ? [scene.game.pointer.x, scene.game.pointer.y] : null);
+    const p = this._lookAt || (scene && scene.game.pointer.seen ? [scene.game.pointer.x + scene.cam.x, scene.game.pointer.y + scene.cam.y] : null);
     let lx = 0;
     let ly = 0;
     if (p && this.awake) {

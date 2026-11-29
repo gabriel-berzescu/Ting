@@ -662,7 +662,7 @@ export class Ting extends Actor {
         this._blink = 1.6 + Math.random() * 4;
       }
     }
-    const p = this._lookAt || (scene.game.pointer.seen && !this.walking ? [scene.game.pointer.x, scene.game.pointer.y] : null);
+    const p = this._lookAt || (scene.game.pointer.seen && !this.walking ? [scene.game.pointer.x + scene.cam.x, scene.game.pointer.y + scene.cam.y] : null);
     let lx = this.walking ? 0.6 : 0;
     let ly = 0;
     if (p) {

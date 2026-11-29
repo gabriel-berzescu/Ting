@@ -34,8 +34,20 @@ export class Scene {
     this.layers = {};
     this.R = rng('scene:' + def.id);
     this.leaving = false;
+    /**
+     * The camera: the stage point shown at the top left. Almost every scene leaves it at 0, 0. A scene bigger than one
+     * screen moves it; actors, bubbles, effects and touches are then in the scene's own (world) coordinates, while
+     * drawBack and drawFront stay in screen coordinates. s.pointer is the pointer in world coordinates.
+     */
+    this.cam = { x: 0, y: 0 };
     this._par = [0, 0];
     this._shake = 0;
+  }
+
+  /** The pointer in the scene's own coordinates (the same as game.pointer unless the camera has moved). */
+  get pointer() {
+    const p = this.game.pointer;
+    return { x: p.x + this.cam.x, y: p.y + this.cam.y, seen: p.seen, down: p.down };
   }
 
   get t() {
@@ -271,7 +283,10 @@ export class Scene {
 
   // ------------------------------------------------------------ the frame
 
+  /** The topmost touchable actor at a point of the SCREEN. */
   topAt(x, y) {
+    x += this.cam.x;
+    y += this.cam.y;
     let best = null;
     let bd = -Infinity;
     for (const a of this.actors) {
@@ -295,14 +310,16 @@ export class Scene {
     }
     const a = this.topAt(x, y);
     this.intent++;
+    const wx = x + this.cam.x;
+    const wy = y + this.cam.y;
     if (a) {
-      Promise.resolve(a.onClick(this, a, { x, y })).catch((e) => console.error(e));
+      Promise.resolve(a.onClick(this, a, { x: wx, y: wy })).catch((e) => console.error(e));
       return;
     }
-    if (this.def.onGround && this.def.onGround(this, x, y) === true) return;
+    if (this.def.onGround && this.def.onGround(this, wx, wy) === true) return;
     if (this.ting && this.walk) {
       const my = this.intent;
-      this.ting.goTo({ x, y }, { cancel: () => this.intent !== my });
+      this.ting.goTo({ x: wx, y: wy }, { cancel: () => this.intent !== my });
     }
   }
 
@@ -328,9 +345,13 @@ export class Scene {
     if (this._shake > 0) ctx.translate((Math.random() - 0.5) * 2 * this._shake, (Math.random() - 0.5) * 2 * this._shake);
     ctx.drawImage(L.far, -PM + px * 22, -PM + py * 10);
     if (this.def.drawBack) this.def.drawBack(ctx, this);
+    const cx = this.cam.x;
+    const cy = this.cam.y;
+    ctx.translate(-cx, -cy);
     ctx.drawImage(L.mid, -PM, -PM);
     const list = this.actors.filter((a) => a.visible && !a.dead).sort((a, b) => a.depth - b.depth);
     for (const a of list) if (!a.light && !a.ui) a.draw(ctx, this);
+    ctx.translate(cx, cy);
     ctx.drawImage(L.near, -PM - px * 34, -PM - py * 14);
     if (this.tint && this.tint.alpha > 0) {
       ctx.save();
@@ -340,7 +361,9 @@ export class Scene {
       ctx.fillRect(-PM, -PM, W + 2 * PM, H + 2 * PM);
       ctx.restore();
     }
+    ctx.translate(-cx, -cy);
     for (const a of list) if (a.light && !a.ui) a.draw(ctx, this);
+    ctx.translate(cx, cy);
     if (this.def.drawFront) this.def.drawFront(ctx, this);
     ctx.restore();
     this._uiList = list;
@@ -348,7 +371,10 @@ export class Scene {
 
   /** Bubbles and other ui actors, drawn by the game above the paper tooth. */
   renderUi(ctx) {
+    ctx.save();
+    ctx.translate(-this.cam.x, -this.cam.y);
     for (const a of this._uiList || []) if (a.ui) a.draw(ctx, this);
+    ctx.restore();
   }
 
   dispose() {
