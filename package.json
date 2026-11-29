@@ -1,0 +1,16 @@
+{
+  "name": "ting",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ting: a wordless point-and-click about a chipped tea bowl, ten thousand things and one more.",
+  "type": "module",
+  "scripts": {
+    "studio": "node tools/studio.mjs",
+    "shot": "node tools/shot.mjs",
+    "play": "node tools/play.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Ting: brush kit</title>
+<link rel="icon" href="data:," />
+<style>
+  html, body { margin: 0; background: #222; }
+  canvas { display: block; }
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script type="module">
+  import { makePaper } from '../src/art/paper.js';
+  import { stroke, wash, blot, dab, dots, line, splatter } from '../src/art/brush.js';
+  import { PAL } from '../src/art/palette.js';
+  import { rng } from '../src/art/rng.js';
+
+  const kind = new URLSearchParams(location.search).get('paper') || 'rice';
+  const c = document.getElementById('c');
+  const g = c.getContext('2d');
+  const t0 = performance.now();
+  g.drawImage(makePaper(1920, 1080, { kind }), 0, 0);
+  const ink = kind === 'rice' ? PAL.ink : PAL.gold;
+
+  // strokes: wet to dry, thin to wide
+  for (let i = 0; i < 6; i++) {
+    const y = 90 + i * 62;
+    stroke(g, [[80, y], [300, y - 18], [520, y + 10], [760, y - 6]], { w: 6 + i * 7, dry: i * 0.17, seed: i + 1, color: ink });
+  }
+  // a few calligraphic gestures
+  stroke(g, [[860, 80, 0.3], [900, 200, 1], [880, 330, 0.8], [960, 420, 0.2]], { w: 34, dry: 0.35, seed: 3, color: ink });
+  stroke(g, [[1000, 120], [1120, 110], [1240, 150]], { w: 26, taper: [0.2, 0.2], tip: [0.7, 0.5], dry: 0.2, seed: 5, color: ink });
+  line(g, [[1000, 220], [1100, 260], [1240, 230], [1300, 300]], { color: ink });
+  line(g, [[1000, 300], [1080, 340], [1200, 320], [1320, 380]], { w: 1.4, color: ink });
+
+  // washes
+  wash(g, [[80, 520], [420, 500], [460, 700], [100, 720]], { color: PAL.indigo, alpha: 0.55, seed: 2 });
+  wash(g, [[500, 520], [820, 500], [860, 700], [520, 720]], { color: PAL.inkSoft, alpha: 0.5, spread: 0.3, seed: 3 });
+  wash(g, [[900, 520], [1220, 500], [1260, 700], [920, 720]], { color: PAL.malachite, alpha: 0.6, spread: 0.04, edge: 0.8, seed: 4 });
+  blot(g, 1420, 600, 110, { color: PAL.cinnabar, alpha: 0.75, seed: 5 });
+  blot(g, 1680, 600, 110, { color: PAL.gamboge, alpha: 0.6, seed: 6, squash: 0.6 });
+
+  // a mountain fading into mist
+  const R = rng(9);
+  const ridge = [];
+  for (let x = 60; x <= 1000; x += 20) ridge.push([x, 900 - 160 * Math.exp(-Math.pow((x - 420) / 190, 2)) - 90 * Math.exp(-Math.pow((x - 760) / 120, 2)) + R.r(-6, 6)]);
+  wash(g, [...ridge, [1000, 1060], [60, 1060]], { color: PAL.indigo, alpha: 0.7, spread: 0.02, seed: 7, fade: { from: [0, 740], to: [0, 1040], a0: 1, a1: 0 } });
+  // dots and dabs
+  dots(g, 1250, 900, { n: 60, rx: 160, ry: 40, color: PAL.mossDeep, seed: 3 });
+  const R2 = rng(4);
+  for (let i = 0; i < 80; i++) dab(g, 1500 + R2.r(300), 820 + R2.r(160), { rot: R2.r(-2.4, -0.7), len: R2.r(14, 40), w: R2.r(4, 9), color: PAL.bambooGreen, alpha: R2.r(0.5, 0.9), seed: i });
+  splatter(g, 1700, 300, 120, 60, { seed: 2, color: ink });
+
+  console.log('[ting] kit painted in ' + Math.round(performance.now() - t0) + ' ms');
+  window.__ready = true;
+</script>
