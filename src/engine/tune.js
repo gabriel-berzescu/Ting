@@ -125,7 +125,7 @@ export class Tuner {
     ctx.beginPath();
     ctx.arc(th.x + 70, gy, 9, 0, TAU);
     ctx.fill();
-    // our voice: a ring (open, like the cursor it is) on the line the pointer has reached
+    // our voice: a ring, like the cursor it is, on the line the pointer has reached
     const i = c.demo ? clamp(2 + Math.round(Math.sin(t * 1.6) * 2.4), 0, 4) : Math.max(0, c.i);
     const ry = this.lineY(th, i);
     const on = i === want;
@@ -133,7 +133,10 @@ export class Tuner {
     ctx.strokeStyle = rgba(PAL.white, c.demo ? 0.5 : 0.95);
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(rx, ry, 12 + (on ? Math.sin(t * 30) * 1.5 : 0), 0.5, TAU - 0.3);
+    // A whole ring until the Circle has opened; after that it has the cursor's gap, at the lower right.
+    // (It used to be drawn with a gap on the right from the start, and read as the letter C.)
+    const opened = s.def.act === 4 || s.f.cursorOpen;
+    ctx.arc(rx, ry, 12 + (on ? Math.sin(t * 30) * 1.5 : 0), opened ? 0.95 : 0, opened ? 0.95 + TAU - 0.75 : TAU);
     ctx.stroke();
     if (c.demo) {
       // a small double arrow: slide

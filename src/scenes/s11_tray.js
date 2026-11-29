@@ -522,7 +522,6 @@ async function hearTing(s) {
     );
     s.f.wave = null;
     await s.tween(b, { glow: 0 }, 0.8);
-    s.f.cursorOpen = true;
     await s.think({ x: 960, y: 1070 }, ['ear'], { dur: 2.6, up: 120 });
     s.music({ mode: 'zhi', mood: 'void', density: 0.2, voices: ['bowl'] });
     s.f.phase = 'listen';
