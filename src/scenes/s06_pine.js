@@ -1218,7 +1218,7 @@ class Daw extends Jackdaw {
 }
 
 // where each of the nine lands: u along the bough; `under` hangs upside down; `rim` sits on the bowl
-const SLOTS = [{ u: 0.88 }, { u: 0.935 }, { u: 0.66 }, { u: 0.995 }, { u: 0.59 }, { u: 0.95, under: true }, { u: 0.52 }, { u: 0.45 }, { rim: true }];
+const SLOTS = [{ u: 0.868 }, { u: 0.932 }, { u: 0.66 }, { u: 0.995 }, { u: 0.59 }, { u: 0.835, under: true }, { u: 0.52 }, { u: 0.45 }, { rim: true }];
 
 function slotPoint(s, d) {
   const sl = d.slot;
@@ -1575,11 +1575,11 @@ function makeStumps(s) {
     });
   };
   // the ghost of a straight tree, lent to whichever stump is remembering
-  const gw = 260;
+  const gw = 480;
   const gh = 720;
   const gc = makeCanvas(gw, gh);
   const gg = gc.getContext('2d');
-  kitPine(gg, gw / 2, gh - 4, gh - 30, { seed: 5, lean: 0, crooked: 0.06, spread: 0.3, color: PAL.indigo, green: 0, alpha: 0.8, branches: 9 });
+  kitPine(gg, gw / 2, gh - 4, gh - 30, { seed: 5, lean: 0, crooked: 0.06, spread: 0.27, color: PAL.indigo, green: 0, alpha: 0.8, branches: 9 });
   const ghost = s.actor({
     name: 'ghost',
     x: 0,
@@ -1688,9 +1688,8 @@ function makeAxe(s) {
   // its seedling, if somebody is kind
   const sprout = s.sprite({
     name: 'sprout',
-    x: AX.x - 72,
-    y: AX.y - 2,
-    z: AX.y + 2,
+    x: AX.x - 16,
+    y: AX.y + 26,
     w: 70,
     h: 90,
     sx: 0,
@@ -1717,8 +1716,8 @@ function makeAxe(s) {
     if (t.has('water') && !f.sprouted) {
       if (!(await s.approach('axe'))) return;
       await s.cut(async () => {
-        await t.pourAt(AX.x - 70, AX.y - 4, { all: true });
-        s.burst('drop', AX.x - 70, AX.y - 8, { n: 8, spread: 14 });
+        await t.pourAt(AX.x - 18, AX.y + 16, { all: true });
+        s.burst('drop', AX.x - 18, AX.y + 14, { n: 8, spread: 14 });
         await s.wait(0.3);
         f.sprouted = true;
         sprout.visible = true;
@@ -1726,7 +1725,7 @@ function makeAxe(s) {
         await s.tween(sprout, { sx: 1, sy: 1 }, 0.9, ease.elastic);
         axe.mood = 'surprised';
         axe.wake(8);
-        axe._lookAt = [axe.x - 300, axe.y + 200];
+        axe._lookAt = [axe.x - 100, axe.y + 300];
         await s.wait(0.7);
         axe.mood = 'happy';
         axe.wobble(1);
@@ -2124,7 +2123,7 @@ export default {
         ['b0', 'b1', { id: 'bough', open: false }],
         ['b1', 'b2', { id: 'bough', open: false }],
         ['b2', 'tip', { id: 'bough', open: false }],
-        ['far', 'out', { id: 'farside', open: false }],
+        ['far', 'out'],
       ],
     });
 
