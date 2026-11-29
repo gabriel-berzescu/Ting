@@ -159,7 +159,7 @@ function paintWall(g, poly, edge, seed, side) {
   wash(g, poly, { color: col, alpha: 0.74, spread: 0.005, layers: 12, grain: 0.5, seed });
   // darkest beside the white, so the white sings
   const strip = [...edge, ...edge.map((p) => [p[0] - side * 110, p[1]]).reverse()];
-  wash(g, strip, { color: PAL.ink, alpha: 0.5, spread: 0.04, seed: seed + 1, grain: 0.5 });
+  wash(g, strip, { color: PAL.ink, alpha: 0.4, spread: 0.12, seed: seed + 1, grain: 0.5 });
   let x0 = Infinity;
   let x1 = -Infinity;
   for (const p of poly) {
@@ -190,9 +190,9 @@ function paintMid(g) {
   const back = [[690, 842], [700, 776], [1650, 776], [1650, 842]];
   solid(g, back, '#cbd6d6');
   solid(g, ell, '#cbd6d6');
-  wash(g, back, { color: PAL.water, alpha: 0.6, spread: 0.01, seed: 2, grain: 0.3 });
-  water(g, ell, { color: PAL.water, alpha: 0.62, seed: 3, lines: 26 });
-  wash(g, ellipsePoly(POOL.x - 40, POOL.y - 6, 330, 40, 20), { color: PAL.indigo, alpha: 0.28, spread: 0.1, seed: 4, grain: 0.3 });
+  wash(g, back, { color: PAL.water, alpha: 0.5, spread: 0.01, seed: 2, grain: 0.3 });
+  water(g, ell, { color: PAL.water, alpha: 0.5, seed: 3, lines: 26 });
+  wash(g, ellipsePoly(POOL.x - 40, POOL.y - 6, 330, 40, 20), { color: PAL.indigo, alpha: 0.36, spread: 0.1, seed: 4, grain: 0.3 });
   // the white comes down into it
   wash(g, [[1070, 776], [1370, 776], [1330, 850], [1230, 868], [1110, 850]], { color: PAL.paperLight, alpha: 0.75, spread: 0.12, seed: 5, grain: 0.2, fade: { from: [0, 780], to: [0, 868], a0: 1, a1: 0 } });
 
@@ -377,12 +377,12 @@ class Falls extends Actor {
     for (const sd of [-1, 1]) {
       const ex = FACE.x + (sd * FACE.gap) / 2;
       if (e < 0.98) {
-        ctx.strokeStyle = rgba(PAL.indigo, 0.26 * (1 - e));
+        ctx.strokeStyle = rgba(PAL.indigo, 0.19 * (1 - e));
         ctx.lineWidth = 9;
         ctx.beginPath();
         ctx.arc(ex, FACE.y - 22, 44, Math.PI * 0.2, Math.PI * 0.8);
         ctx.stroke();
-        ctx.strokeStyle = rgba(PAL.indigo, 0.16 * (1 - e));
+        ctx.strokeStyle = rgba(PAL.indigo, 0.1 * (1 - e));
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.arc(ex, FACE.y - 84, 60, Math.PI * 0.32, Math.PI * 0.68);
