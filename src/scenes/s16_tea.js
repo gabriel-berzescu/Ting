@@ -97,15 +97,17 @@ async function pourKettle(s) {
   const carry = s.every(() => {
     k.x = hand.x - 4;
     k.y = hand.y + 262;
-    lid.x = k.x - 6;
-    lid.y = k.y - 128;
+    // the lid stays on the kettle as it tips
+    const a = k.rot;
+    lid.x = k.x - 6 * Math.cos(a) + 128 * Math.sin(a);
+    lid.y = k.y - 6 * Math.sin(a) - 128 * Math.cos(a);
+    lid.rot = a;
     lid.baseY = lid.y;
   });
   k.z = 4000;
   lid.z = 4001;
   await s.tween(hand, { x: pot.x - 150, y: pot.y - 470 }, 1.3, ease.io);
   await s.tween(k, { baseRot: 0.55 }, 0.5, ease.io);
-  lid.rot = 0.55;
   // hot water into the pot
   s.f.stream = { x0: k.x + 116, y0: k.y - 150, x1: pot.x + 4, y1: pot.y - 96, color: PAL.waterPale };
   s.sfx('pour', { x: pot.x });
@@ -117,7 +119,6 @@ async function pourKettle(s) {
   }
   s.f.stream = null;
   s.voice('lid', 'happy', { x: pot.x });
-  lid.rot = 0;
   await s.tween(k, { baseRot: 0 }, 0.4, ease.io);
   await s.tween(hand, { x: KETTLE.x + 4, y: KETTLE.y - 262 }, 1.2, ease.io);
   carry();
@@ -126,6 +127,7 @@ async function pourKettle(s) {
   k.z = 610;
   lid.x = KETTLE.x - 6;
   lid.y = lid.baseY = KETTLE.y - 128;
+  lid.rot = 0;
   lid.z = 612;
   s.sfx('tok', { x: KETTLE.x });
   await s.tween(hand, { grip: 0, y: KETTLE.y - 330 }, 0.4, ease.out);
