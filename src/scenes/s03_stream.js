@@ -49,7 +49,7 @@ const LAND = { x: 1392, y: 910 };
 const BOUGH = [[214, 866], [232, 730], [280, 600], [364, 500], [470, 446], [580, 428], [660, 438]];
 const BED = { x: 520, y: 420 }; // where the wind sleeps
 const SPHERE = { x: 1596, y: 1000, r: 25 };
-const REACH = { ax: 742, ay: 496, bx: 964, by: 474 }; // the ruled stretch, far off
+const REACH = { ax: 684, ay: 490, bx: 902, by: 469 }; // the ruled stretch, far off
 const WINDC = mix(PAL.indigoPale, PAL.paperLight, 0.42);
 const LEAFC = PAL.bambooGreen;
 
@@ -249,25 +249,25 @@ function paintFar(g) {
   wash(g, [[300, 528], [620, 506], [760, 520], [420, 552]], { color: PAL.ochre, alpha: 0.1, spread: 0.1, seed: 4 });
   // the stream down there: a pale thread that wanders, then for a stretch does not
   const { ax, ay, bx, by } = REACH;
-  stroke(g, [[-60, 568], [160, 560], [380, 548], [560, 524], [680, 506], [ax, ay]], { w: 8, color: PAL.waterPale, alpha: 0.85, taper: [0, 0.3], tip: [1, 0.7], seed: 5, wobble: 0.9, core: 0, grain: 0.2 });
-  stroke(g, [[bx, by], [1040, 466], [1110, 468], [1190, 458], [1260, 462]], { w: 5, color: PAL.waterPale, alpha: 0.7, taper: [0, 0.6], tip: [1, 0.1], seed: 6, wobble: 0.9, core: 0, grain: 0.2 });
-  line(g, [[-60, 573], [160, 565], [380, 553], [560, 529], [680, 511], [ax - 6, ay + 4]], { w: 1.2, color: PAL.indigoPale, alpha: 0.6, seed: 7 });
+  stroke(g, [[-60, 568], [160, 560], [380, 548], [520, 526], [620, 504], [ax, ay]], { w: 8, color: PAL.waterPale, alpha: 0.85, taper: [0, 0.3], tip: [1, 0.7], seed: 5, wobble: 0.9, core: 0, grain: 0.2 });
+  stroke(g, [[bx, by], [980, 462], [1060, 465], [1150, 456], [1250, 460]], { w: 5, color: PAL.waterPale, alpha: 0.7, taper: [0, 0.6], tip: [1, 0.1], seed: 6, wobble: 0.9, core: 0, grain: 0.2 });
+  line(g, [[-60, 573], [160, 565], [380, 553], [520, 531], [620, 509], [ax - 6, ay + 4]], { w: 1.2, color: PAL.indigoPale, alpha: 0.6, seed: 7 });
   // ruled: two hairlines and a flat pale fill, and over it a perfect arc of a bridge (its reflection closes the circle)
   g.save();
   perfectPen(g);
   g.beginPath();
-  g.moveTo(ax, ay - 4);
-  g.lineTo(bx, by - 3.5);
-  g.lineTo(bx, by + 3.5);
-  g.lineTo(ax, ay + 4);
+  g.moveTo(ax, ay - 5);
+  g.lineTo(bx, by - 4);
+  g.lineTo(bx, by + 4);
+  g.lineTo(ax, ay + 5);
   g.closePath();
   g.fill();
   g.lineWidth = 1.1;
   g.beginPath();
-  g.moveTo(ax, ay - 4);
-  g.lineTo(bx, by - 3.5);
-  g.moveTo(ax, ay + 4);
-  g.lineTo(bx, by + 3.5);
+  g.moveTo(ax, ay - 5);
+  g.lineTo(bx, by - 4);
+  g.moveTo(ax, ay + 5);
+  g.lineTo(bx, by + 4);
   g.stroke();
   const mx = (ax + bx) / 2;
   const my = (ay + by) / 2;
@@ -289,7 +289,7 @@ function paintFar(g) {
   g.restore();
   // what grows beside it leans away
   const R = rng(77);
-  for (const [tx, ty, ln] of [[716, 492, -0.5], [700, 500, -0.35], [776, 480, -0.3], [930, 464, 0.35], [992, 462, 0.5], [1010, 478, 0.4], [830, 506, -0.2], [884, 500, 0.3]]) {
+  for (const [tx, ty, ln] of [[660, 484, -0.5], [644, 494, -0.35], [720, 472, -0.3], [872, 458, 0.35], [932, 458, 0.5], [950, 474, 0.4], [770, 500, -0.2], [826, 494, 0.3]]) {
     const h = R.r(9, 15);
     line(g, [[tx, ty], [tx + ln * h * 0.5, ty - h * 0.6], [tx + ln * h, ty - h]], { w: 1.6, color: PAL.inkSoft, alpha: 0.6, seed: tx });
     dots(g, tx + ln * h, ty - h - 2, { n: 5, rx: 6, ry: 4, size: [1.4, 2.8], color: PAL.inkSoft, alpha: [0.3, 0.6], seed: tx });
@@ -428,7 +428,6 @@ function paintIsleWater(g) {
   stroke(g, [[1310, 780], [1336, 746], [1350, 716]], { w: 5, color: PAL.inkWarm, alpha: 0.9, dry: 0.4, taper: [0, 0.6], seed: 7 });
   grass(g, 1366, 892, { n: 6, h: 26, seed: 8 });
   // far-bank furniture: a second rock, a fern, a thin tree by the path
-  rock(g, 1838, 852, 170, 96, { seed: 12, moss: 0.8 });
   fern(g, 1760, 850, { seed: 2, h: 50 });
   fern(g, 1470, 864, { seed: 6, h: 40 });
   tree(g, 1948, 800, 330, { seed: 21, alpha: 0.7, lean: -0.12, density: 1.1 });
@@ -1049,13 +1048,13 @@ class Wind extends Actor {
       x = this.x + d.x * 40 + (R() - 0.5) * 50;
       y = this.y + d.y * 40 + (R() - 0.5) * 60;
     } else if (d.y === 0) {
-      x = d.x > 0 ? -100 + R() * 700 : 2020 - R() * 700;
-      y = 240 + R() * 700;
+      x = d.x > 0 ? -150 + R() * 1000 : 2070 - R() * 1000;
+      y = 230 + R() * 690;
     } else {
       x = 200 + R() * 1600;
       y = d.y > 0 ? 180 + R() * 300 : 1100 - R() * 300;
     }
-    this.gusts.push({ x, y, dx: d.x, dy: d.y, len: (140 + R() * 190) * k, age: 0, life: 1.1 + R() * 0.7, sp: (520 + R() * 260) * k, curl: R() < 0.5 ? 1 : -1, r: 10 + R() * 12 });
+    this.gusts.push({ x, y, dx: d.x, dy: d.y, len: (170 + R() * 230) * k, age: 0, life: 1.5 + R() * 0.8, sp: (430 + R() * 230) * k, curl: R() < 0.5 ? 1 : -1, r: 10 + R() * 12 });
   }
 
   /** The dandelion fluff has reached its nose. */
@@ -1088,6 +1087,7 @@ class Wind extends Actor {
     await s.tween(this, { rear: 0 }, 0.5, ease.out);
     s.voice('wind', 'wake', { x: this.x });
     s.stinger('step');
+    s.ambience({ stream: 0.6, birds: 0.3, wind: 0.5 });
     this.waking = false;
     await s.wait(0.5);
     s.f.gale = 0;
@@ -1155,7 +1155,7 @@ class Wind extends Actor {
     // breath
     this._spawn -= dt * (1 + (f.gale || 0) * 2.5);
     if (this._spawn <= 0 && !moving) {
-      this._spawn = 0.3 + Math.random() * 0.25;
+      this._spawn = 0.16 + Math.random() * 0.16;
       this.gust(Math.random() < 0.3);
       this.puff = 1;
     }
@@ -1166,10 +1166,11 @@ class Wind extends Actor {
     // the gusts
     for (const g of this.gusts) {
       const k = g.age / g.life;
-      const a = Math.sin(Math.PI * k) * 0.42;
+      const a = Math.sin(Math.PI * k) * 0.6;
       const px = -g.dy;
       const py = g.dx;
-      const pts = [[g.x - g.dx * g.len, g.y - g.dy * g.len, 0.5], [g.x - g.dx * g.len * 0.5 + px * 7, g.y - g.dy * g.len * 0.5 + py * 7, 1], [g.x, g.y, 1]];
+      const wv = g.curl * g.len * 0.045;
+      const pts = [[g.x - g.dx * g.len, g.y - g.dy * g.len, 0.5], [g.x - g.dx * g.len * 0.7 - px * wv, g.y - g.dy * g.len * 0.7 - py * wv, 0.9], [g.x - g.dx * g.len * 0.35 + px * wv, g.y - g.dy * g.len * 0.35 + py * wv, 1], [g.x, g.y, 1]];
       // the curl at its head
       const cx = g.x + px * g.r * g.curl;
       const cy = g.y + py * g.r * g.curl;
@@ -1179,7 +1180,7 @@ class Wind extends Actor {
         const rr = g.r * (1 - i * 0.09);
         pts.push([cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr, 1 - i * 0.1]);
       }
-      quickStroke(ctx, pts, { w: 3.6, color: PAL.inkSoft, alpha: a, taper: [0.5, 0.25], tip: [0.05, 0.2], step: 6 });
+      quickStroke(ctx, pts, { w: 6, color: PAL.inkSoft, alpha: a, taper: [0.35, 0.3], tip: [0.05, 0.2], step: 6 });
     }
     if (this.awake) this.drawAwake(ctx, t);
     else this.drawAsleep(ctx, t);
@@ -2514,6 +2515,22 @@ function makeStones(s) {
     },
   });
   s.f.boulder = boulder;
+  s.spirit({
+    name: 'rock2',
+    x: 1838,
+    y: 858,
+    w: 200,
+    h: 120,
+    ay: 0.94,
+    z: 840,
+    stay: 3,
+    voice: 'stone',
+    eyes: { x: 104, y: 70, s: 1.0, gap: 24 },
+    hit: { w: 170, h: 96, ay: 0.94 },
+    paint(g, w, h) {
+      rock(g, w / 2, h - 8, 170, 96, { seed: 12, moss: 0.8 });
+    },
+  });
 }
 
 // ------------------------------------------------------------------ the scene
@@ -2557,7 +2574,7 @@ export default {
         out: [1930, 800, 0.78],
       },
       edges: [
-        ['in', 'a'],
+        ['in', 'a', { id: 'entry' }],
         ['a', 'plant'],
         ['plant', 'pool'],
         ['pool', 'shore'],
@@ -2611,6 +2628,17 @@ export default {
     });
     s.f.snailPeek = 0;
     s.actor({
+      name: 'pine',
+      x: 1850,
+      y: 330,
+      z: 3,
+      hit: { w: 220, h: 300 },
+      onClick: (sc, a, p) => {
+        s.sfx('rustle', { x: p.x });
+        s.burst('leaf', p.x, p.y, { n: 6, spread: 30, color: PAL.pine, scale: 0.5, dir: [(s.f.lean || 0) * 120, 0] });
+      },
+    });
+    s.actor({
       name: 'snailEyes',
       z: 4,
       update: (dt) => (s.f.snailPeek = Math.max(0, s.f.snailPeek - dt)),
@@ -2648,7 +2676,7 @@ export default {
     s.add(new Floater(s));
     s.add(new Tufts(s, [[86, 912, 26], [262, 962, 30], [420, 876, 22], [556, 968, 28], [690, 872, 24], [1452, 950, 26], [1660, 902, 22], [1806, 934, 28], [1530, 872, 20]]));
     s.f.willow = s.add(new Willow(s));
-    s.add(new Reeds(s, { name: 'reedsNear', x: 792, y: 890, w: 70, h: 190, n: 8, seed: 3, z: 880 }));
+    s.add(new Reeds(s, { name: 'reedsNear', x: 770, y: 872, w: 64, h: 190, n: 8, seed: 3 }));
     s.add(new Reeds(s, { name: 'reedsBack', x: 548, y: 762, w: 110, h: 130, n: 9, seed: 5, k: 0.8 }));
     s.add(new Reeds(s, { name: 'reedsFar', x: 1404, y: 872, w: 90, h: 170, n: 8, seed: 8 }));
     s.add(new Reeds(s, { name: 'reedsUp', x: 1150, y: 708, w: 130, h: 96, n: 9, seed: 11, k: 0.7 }));
@@ -2730,13 +2758,16 @@ export default {
     s.f.bathT = 1.2;
 
     s.placeTing('in', { item: null });
-    s.ambience({ stream: 0.6, birds: 0.4, wind: 0.1 });
-    s.music({ mode: 'zhi', mood: 'morning', density: 0.3 });
+    s.game.audio?.space?.('open');
+    s.ambience({ stream: 0.6, birds: 0.4, wind: 0.08 });
+    s.music({ mode: 'zhi', mood: 'walk', density: 0.3 });
   },
 
   async enter(s) {
     const t = s.ting;
     await t.goTo('a', { cancel: () => false });
+    s.walk.setOpen('entry', false);
+    t.place(s.walk.at('a'));
     await s.wait(0.3);
     bathe(s, 1.4);
     await s.wait(0.5);
@@ -2754,6 +2785,7 @@ export default {
     const d = DIRS[w.dir];
     const target = w.awake ? (d.y === 0 ? d.x : d.x * 1.1) * (0.62 + 0.38 * Math.sin(s.t * 0.9) ** 2 + f.gale * 0.5) : 0;
     f.lean += (target - f.lean) * Math.min(1, dt * 2.2);
+    if (s.ting) s.ting.bubbleUp = s.ting.has('sail') ? 262 : 128; // thoughts go above the sail
     // the jackdaw's bath
     if (!f.jdFled) {
       f.bathT -= dt;
@@ -2795,7 +2827,7 @@ export default {
     if (t.has('water')) return ['cupWater', 'no'];
     if (!t.has('sail')) return ['leaf', 'arrow', 'cup'];
     if (!s.f.wind.awake) return ['dandelion', 'arrow', 'wind'];
-    if (s.f.vaneDir !== 'R') return ['wind', 'arrow', 'vane', 'arrow'];
+    if (s.f.vaneDir !== 'R') return ['vane', 'arrow', 'mountain'];
     return ['sail', 'arrow', 'mountain'];
   },
 
