@@ -93,7 +93,8 @@ export class Game {
       const t0 = sc.t;
       try {
         await this.fastForward(this.solve(), 900);
-        await this.fastForward(this.clock.until(() => this.scene !== sc || !this._switching), 60);
+        // the next scene may have to come over the network: wait for it in real time, not game time
+        for (let i = 0; i < 1200 && this._switching && this.scene === sc; i++) await new Promise((r) => setTimeout(r, 50));
       } catch (e) {
         log.push({ scene: id, ok: false, error: String(e && e.message ? e.message : e) });
         console.error(`[ting] autoplay: ${id} failed: ${e && e.stack ? e.stack : e}`);

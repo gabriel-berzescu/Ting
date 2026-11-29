@@ -126,7 +126,9 @@ async function shot(q) {
       if (r.status() >= 400) logs.push(`[http ${r.status()}] ${r.url()}`);
     });
     await page.setViewportSize({ width: w, height: h });
-    await page.goto(`http://${HOST}:${PORT}${path.startsWith('/') ? path : '/' + path}`, { waitUntil: 'load', timeout });
+    // a full address looks at the published game instead of the local one
+    const address = /^https?:\/\//.test(path) ? path : `http://${HOST}:${PORT}${path.startsWith('/') ? path : '/' + path}`;
+    await page.goto(address, { waitUntil: 'load', timeout });
     if (ready) await page.waitForFunction('window.__ready === true', null, { timeout });
     if (js) result = await page.evaluate(js);
     if (wait) await page.waitForTimeout(wait);
