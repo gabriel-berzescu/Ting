@@ -105,6 +105,10 @@ generous with them: a scene should reward poking everywhere, as Amanita's do.
 Each brief gives the spine. Layout, toys, gags and all the painting are yours; keep the spine, the planted things and the
 entry and exit. "Planted" means something a later scene pays off: keep it exactly.
 
+*(These briefs are what the scenes were built from. The scenes went further in places, as they were meant to: the wind in
+scene 3 is woken by a dandelion clock, the flagstone in scene 14 is sung awake with the listening gesture, the dragon
+carries the bowl in scenes 8, 13 and 14. The comment at the top of each scene file says what that scene became.)*
+
 ### Act one: 起
 
 **1. hut** (dawn, interior, warm). *Mine (the lead Claude).* Opening: a row of bowls on a low table; the hermit's hand
