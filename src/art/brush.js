@@ -66,6 +66,26 @@ export function smoothLoop(pts, step = 6) {
   return out;
 }
 
+/**
+ * Keep the corners. Strokes and lines are smoothed, which rounds a rectangle into a blob; pass the points through sharp()
+ * first and the brush turns each corner crisply:  stroke(g, sharp([[0, 0], [100, 0], [100, 60]]), {...})
+ */
+export function sharp(pts, r = 4) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const c = pts[i + 1];
+    const d1 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const d2 = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1;
+    const r1 = Math.min(r, d1 / 3);
+    const r2 = Math.min(r, d2 / 3);
+    out.push([b[0] + ((a[0] - b[0]) * r1) / d1, b[1] + ((a[1] - b[1]) * r1) / d1], b, [b[0] + ((c[0] - b[0]) * r2) / d2, b[1] + ((c[1] - b[1]) * r2) / d2]);
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
 /** An ellipse as a polygon (for wash). */
 export function ellipsePoly(cx, cy, rx, ry, n = 24, rot = 0) {
   const out = [];

@@ -726,6 +726,7 @@ export class Ting extends Actor {
     const it = this.item && ITEMS[this.item.kind];
     if (it && it.draw) it.draw(ctx, this, t);
     ctx.drawImage(S.front, -SP.ox, -SP.oy, SP.w, SP.h);
+    if (this.whole) this._drawWhole(ctx);
     // the stream of a pour, out through the chip
     if (this.pour) this._drawPour(ctx);
     if (it && it.over) it.over(ctx, this, t);
@@ -747,6 +748,42 @@ export class Ting extends Actor {
       }
     }
     ctx.restore();
+  }
+
+  /** Before the fall (`ting.whole = true`): the rim unbroken, the blue lines running on across where the chip will be. */
+  _drawWhole(ctx) {
+    ctx.fillStyle = PAL.glaze;
+    ctx.beginPath();
+    ctx.moveTo(22.5, -81.6);
+    ctx.lineTo(27, -72);
+    ctx.lineTo(33, -63);
+    ctx.lineTo(40.5, -73.5);
+    ctx.lineTo(45.5, -84.6);
+    for (let th = 0.69; th <= 1.17; th += 0.06) ctx.lineTo(RIM.rx * Math.cos(th), RIM.y + RIM.ry * Math.sin(th));
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = PAL.cobalt;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(21, -77.2);
+    ctx.quadraticCurveTo(34, -79, 47, -82.4);
+    ctx.stroke();
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(21, -71.3);
+    ctx.quadraticCurveTo(34, -73.2, 47, -76.7);
+    ctx.stroke();
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let th = 1.22; th >= 0.62; th -= 0.06) {
+      const x = RIM.rx * Math.cos(th);
+      const y = RIM.y + RIM.ry * Math.sin(th);
+      if (th === 1.22) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
   }
 
   _drawPour(ctx) {
