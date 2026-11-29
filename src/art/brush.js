@@ -417,7 +417,11 @@ export function wash(ctx, poly, o = {}) {
   const R = rng(seed * 3 + 5);
   const sf0 = poly.map(() => R.r(soft[0], soft[1]));
   const base = deformPoly(poly, sf0, 2, spread * 0.7, R);
-  const a = 1 - Math.pow(1 - clamp(alpha, 0, 0.995), 1 / layers);
+  // Paint the layers strongly on the scratch sheet and lay the sheet down thinly. Many layers each at a tiny alpha get
+  // rounded by the canvas's 8 bits and come out the wrong colour (a pale ochre turned pink, a pale gold turned grey).
+  const want = clamp(alpha, 0, 0.995);
+  const body = Math.max(want, 0.6);
+  const a = 1 - Math.pow(1 - body, 1 / layers);
   // generous pad: edges wander
   let maxEdge = 0;
   for (let i = 0; i < poly.length; i++) {
@@ -429,7 +433,7 @@ export function wash(ctx, poly, o = {}) {
     ctx,
     poly,
     maxEdge * spread * 3 + 12,
-    1,
+    want / body,
     (s, box) => {
       s.fillStyle = color;
       s.globalAlpha = a;
@@ -438,7 +442,7 @@ export function wash(ctx, poly, o = {}) {
         fillPoly(s, d.pts);
       }
       if (edge > 0) {
-        s.globalAlpha = edge * alpha * 0.5;
+        s.globalAlpha = edge * body * 0.5;
         s.strokeStyle = color;
         s.lineWidth = 1.6;
         s.lineJoin = 'round';
