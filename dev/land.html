@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Ting: landscape kit</title>
+<link rel="icon" href="data:," />
+<style>
+  html, body { margin: 0; background: #222; }
+  canvas { display: block; }
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script type="module">
+  import { makePaper } from '../src/art/paper.js';
+  import { PAL } from '../src/art/palette.js';
+  import { mountain, mist, rock, ground, water, theCircle, birds } from '../src/art/landscape.js';
+  import { pine, bamboo, tree, grass, reeds, fern, mushroom, moss } from '../src/art/plants.js';
+
+  const c = document.getElementById('c');
+  const g = c.getContext('2d');
+  const t0 = performance.now();
+  g.drawImage(makePaper(1920, 1080), 0, 0);
+
+  theCircle(g, 1380, 210, 70, { sky: 0.7 });
+  mountain(g, { peaks: [[1320, 420, 230], [1640, 300, 200], [1040, 240, 220]], baseY: 760, color: PAL.indigoPale, alpha: 0.5, seed: 3, texture: 0.2, shade: 0.3 });
+  mist(g, { x: 1300, y: 700, w: 1500, h: 150, seed: 2 });
+  mountain(g, { peaks: [[420, 430, 200], [700, 300, 240], [150, 260, 180]], baseY: 800, color: PAL.indigo, alpha: 0.62, seed: 5, texture: 0.7, trees: 0.5 });
+  mist(g, { x: 500, y: 770, w: 1300, h: 120, seed: 4 });
+  birds(g, 900, 240, 5, { seed: 2 });
+
+  ground(g, [[-20, 850], [400, 838], [900, 856], [1500, 842], [1940, 852]], { seed: 3, depth: 220 });
+  water(g, [[1180, 900], [1700, 880], [1940, 920], [1940, 1080], [1100, 1080]], { seed: 2 });
+  pine(g, 330, 850, 520, { seed: 4, lean: 0.25, crooked: 1.4 });
+  for (let i = 0; i < 7; i++) bamboo(g, 760 + i * 46 + (i % 2) * 14, 852 + (i % 3) * 6, 430 + ((i * 97) % 160), { seed: i + 1, lean: -0.05 + i * 0.012 });
+  tree(g, 1180, 846, 380, { seed: 3 });
+  rock(g, 1470, 860, 240, 150, { seed: 2, moss: 1 });
+  rock(g, 1640, 872, 120, 70, { seed: 5 });
+  grass(g, 620, 850, { seed: 1 });
+  grass(g, 1040, 852, { seed: 2, h: 44 });
+  reeds(g, 1330, 905, { seed: 3 });
+  fern(g, 560, 856, { seed: 2 });
+  moss(g, 180, 850, 150, { seed: 3 });
+  mushroom(g, 120, 1000, 90, { kind: 'agaric', seed: 2 });
+  mushroom(g, 220, 1010, 60, { kind: 'brown', seed: 3, tilt: 0.2 });
+  mushroom(g, 290, 1000, 80, { kind: 'ink', seed: 4 });
+  mushroom(g, 370, 1012, 50, { kind: 'pale', seed: 5, open: 1 });
+  mushroom(g, 450, 1004, 70, { kind: 'blue', seed: 6, open: 0.2 });
+
+  console.log('[ting] land painted in ' + Math.round(performance.now() - t0) + ' ms');
+  window.__ready = true;
+</script>

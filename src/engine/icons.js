@@ -108,6 +108,46 @@ function sparkle(c, x, y, r, color = PAL.gold) {
 }
 
 registerIcon('cup', (c) => miniCup(c, { chip: true }));
+registerIcon('ring', (c, t = 0) => {
+  // the bowl ringing
+  c.save();
+  c.scale(0.8, 0.8);
+  c.translate(0, 6);
+  miniCup(c, { chip: true });
+  c.restore();
+  pen(c, 3, PAL.gold);
+  const k = (t * 1.5) % 1;
+  for (const s of [-1, 1]) {
+    for (const r of [26, 33]) {
+      c.globalAlpha = 0.4 + 0.6 * (1 - k);
+      c.beginPath();
+      c.arc(0, -4, r + k * 3, s > 0 ? -0.6 : Math.PI - 0.6, s > 0 ? 0.6 : Math.PI + 0.6);
+      c.stroke();
+    }
+  }
+  c.globalAlpha = 1;
+});
+registerIcon('cupWater', (c) => {
+  miniCup(c, { chip: true });
+  c.fillStyle = PAL.water;
+  c.beginPath();
+  c.ellipse(0, -10, 20, 4.6, 0, 0, TAU);
+  c.fill();
+});
+registerIcon('rain', (c, t = 0) => {
+  c.fillStyle = PAL.water;
+  pen(c, 2.2);
+  c.fillStyle = PAL.water;
+  for (const [x, y, d] of [[-16, -8, 0], [2, 4, 0.33], [18, -12, 0.66]]) {
+    const yy = y + (((t * 0.9 + d) % 1) - 0.5) * 16;
+    c.beginPath();
+    c.moveTo(x, yy - 12);
+    c.bezierCurveTo(x + 9, yy, x + 7, yy + 9, x, yy + 9);
+    c.bezierCurveTo(x - 7, yy + 9, x - 9, yy, x, yy - 12);
+    c.fill();
+    c.stroke();
+  }
+});
 registerIcon('cupWhole', (c) => miniCup(c, { chip: false, glow: true }));
 registerIcon('shard', (c) => {
   c.fillStyle = PAL.glaze;

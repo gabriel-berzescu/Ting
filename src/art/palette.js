@@ -29,7 +29,7 @@ export const PAL = {
   mossDeep: '#48622c',
   pine: '#2f4a38',
   celadon: '#a8c3ae',
-  bambooGreen: '#5e8a4a',
+  bambooGreen: '#5a7f4b',
 
   // earths
   ochre: '#b8833c',
