@@ -33,10 +33,10 @@ import { GARDEN } from './s02_garden.js';
 
 const { GATE, SPOUT, PIVOT, BASIN, CIRCLE } = GARDEN;
 
-const NIGHT = { color: '#33456b', alpha: 0.6 };
+const NIGHT = { color: '#22365e', alpha: 0.78 };
 /** A colour-dodge with this colour undoes the night tint exactly: it is 1 - (1 - alpha + alpha * tint). */
-const UNTINT = '#7a7059';
-const WARM = '#8a6c44'; // the same, leaning to lamp light
+const UNTINT = '#ac9d7d';
+const WARM = '#b8935e'; // the same, leaning to lamp light
 const FLY = '#d8e86a';
 const FLY_CORE = '#f4ffb0';
 
@@ -50,10 +50,10 @@ const WALL_TOP = (x) => 502 - (x - 430) * 0.02;
 
 /** Still waters where the shard can rest. `stand` is where the bowl stands to reach it. */
 const SPOTS = [
-  { name: 'basin', x: BASIN.x - 6, y: BASIN.y - 32, rx: 66, stand: 'basin', r: 9 },
-  { name: 'puddleA', x: 1300, y: 918, rx: 74, ry: 13, stand: { x: 1215, y: 900 }, r: 7, seed: 3 },
-  { name: 'puddleB', x: 655, y: 952, rx: 66, ry: 12, stand: { x: 572, y: 904 }, r: 6.5, seed: 5 },
-  { name: 'puddleC', x: 212, y: 956, rx: 58, ry: 11, stand: 'under', r: 6, seed: 8 },
+  { name: 'basin', x: BASIN.x - 6, y: BASIN.y - 32, rx: 66, stand: 'basin', r: 10 },
+  { name: 'puddleA', x: 1300, y: 918, rx: 74, ry: 13, stand: { x: 1215, y: 900 }, r: 8, seed: 3 },
+  { name: 'puddleB', x: 628, y: 962, rx: 62, ry: 11, stand: { x: 552, y: 904 }, r: 7.5, seed: 5 },
+  { name: 'puddleC', x: 212, y: 956, rx: 58, ry: 11, stand: 'under', r: 7, seed: 8 },
 ];
 
 // ------------------------------------------------------------------ pictograms
@@ -280,14 +280,11 @@ function paintPuddles(g) {
   for (const p of SPOTS) {
     if (!p.ry) continue;
     wash(g, ellipsePoly(p.x, p.y + 2, p.rx * 1.16, p.ry * 1.5, 14), { color: PAL.inkSoft, alpha: 0.26, spread: 0.1, seed: p.seed }); // wet earth
-    puddle(g, p.x, p.y, p.rx, p.ry, { seed: p.seed, alpha: 0.66 });
+    puddle(g, p.x, p.y, p.rx, p.ry, { seed: p.seed, alpha: 0.55 });
     const lip = [];
     for (let a = 0.15; a <= Math.PI - 0.15; a += 0.3) lip.push([p.x + Math.cos(a) * p.rx, p.y + Math.sin(a) * p.ry]);
     stroke(g, lip, { w: 2.6, alpha: 0.6, dry: 0.4, seed: p.seed + 1, core: 0 });
   }
-  // the thread from the basin's lip to the puddle below it
-  stroke(g, [[672, 900], [664, 918], [668, 934], [660, 946]], { w: 5, color: PAL.water, alpha: 0.6, taper: [0.2, 0.3], tip: [0.5, 0.6], seed: 4, core: 0 });
-  line(g, [[671, 902], [664, 920], [667, 936]], { w: 1.4, color: '#ffffff', alpha: 0.6, seed: 5 });
 }
 
 // ------------------------------------------------------------------ the waters: dew, and then moons
@@ -299,7 +296,7 @@ function gatherWaters(s) {
   const add = (x, y, r, o = {}) => W.push({ x, y, r, ph: R.r(TAU), tw: R.r(0.7, 1.9), late: R.r(0, 0.18), layer: 'mid', ...o });
   for (const p of SPOTS) add(p.x - 4, p.y - 1, p.r, { big: true, late: 0, spot: p });
   // the snail's silver trail
-  const trail = s.f.snail.trail;
+  const trail = s.f.trail;
   for (let i = 1; i < trail.length; i++) {
     if (i % 2 && R.chance(0.5)) continue;
     add(trail[i][0] + R.r(-5, 5), trail[i][1] + R.r(-4, 3), R.r(1.3, 2.7));
@@ -377,6 +374,7 @@ class Waters extends Actor {
     const on = f.moons ? t - f.moonT : -1;
     const trem = f.tremble;
     const swell = 1 + f.pulse * 0.35;
+    const breath = 0.84 + 0.16 * Math.sin(t * 0.7); // the Enso's own breath (see enso.js): one moon, so one breathing
     const hidden = (x, y) => ting && y < ting.y - 2 && Math.abs(x - ting.x) < 62 * ting.s && y > ting.y - 126 * ting.s;
     ctx.save();
     for (const w of this.list) {
@@ -395,7 +393,7 @@ class Waters extends Actor {
       if (k < 1) {
         // dew in the dark: it catches a little of the sky, and more of any light that comes near
         const lit = w.layer === 'mid' ? litBy(L, x, y) : 0;
-        const a = (w.skip ? 0 : 0.1 + 0.08 * tw) + lit * (0.5 + 0.3 * tw);
+        const a = w.big ? 0 : (w.skip ? 0 : 0.1 + 0.08 * tw) + lit * (0.5 + 0.3 * tw);
         if (a > 0.02) {
           ctx.globalAlpha = Math.min(1, a) * (1 - k);
           ctx.fillStyle = lit > 0.05 ? PAL.white : '#c9d8e6';
@@ -408,7 +406,7 @@ class Waters extends Actor {
       if (k > 0) {
         const q = trem * Math.sin(t * 21 + w.ph * 3);
         const pop = k < 1 ? ease.back(k) : 1;
-        const r = w.r * pop * swell * (w.big ? 1 : 0.9 + 0.2 * tw);
+        const r = w.r * pop * swell * (w.big ? 1 : 0.94 + 0.12 * breath);
         if (w.big) {
           // the glitter under a moon that lies on open water
           ctx.globalAlpha = 0.5 * k;
@@ -425,7 +423,7 @@ class Waters extends Actor {
             ctx.stroke();
           }
         }
-        drawMoon(ctx, x + q * w.r * 0.5, y + Math.abs(q) * w.r * 0.2, r, k * (w.big ? 1 : tw));
+        drawMoon(ctx, x + q * w.r * 0.5, y + Math.abs(q) * w.r * 0.2, r, k * (w.big ? 1 : breath * (0.93 + 0.07 * tw)));
       }
     }
     ctx.restore();
@@ -444,7 +442,7 @@ class Waters extends Actor {
       const hx = 40 + len;
       const hy = -38 * sn.out;
       const wave = Math.sin(s.t * 2.2) * 0.12;
-      for (const [dx, a] of [[-6, -0.25 + wave], [14, 0.25 - wave]]) out.push([sn.x + hx + dx + Math.sin(a) * 46 * sn.out - 2, sn.y + hy - Math.cos(a) * 46 * sn.out - 1, 2.6]);
+      for (const [dx, a] of [[-6, -0.25 + wave], [14, 0.25 - wave]]) out.push([sn.x - (hx + dx + Math.sin(a) * 46 * sn.out - 2), sn.y + hy - Math.cos(a) * 46 * sn.out - 1, 2.6]);
     }
     const tip = s.f.tip;
     if (tip.phase === 'wait') out.push([PIVOT.x - Math.cos(tip.rot) * 82, PIVOT.y - Math.sin(tip.rot) * 82 - 2, 2.6]);
@@ -508,8 +506,8 @@ class Glows extends Actor {
     if (f.lit > 0) {
       const lk = f.lit * (0.86 + 0.14 * Math.sin(t * 2.1) + f.flare * 0.5);
       const w = LANTERN.win;
-      pool(ctx, w.x, w.y + 70, 420, 0.95 * lk, WARM);
-      glow(ctx, w.x, w.y, 210, PAL.gamboge, 0.34 * lk);
+      pool(ctx, w.x, w.y + 70, 330, 0.8 * lk, WARM);
+      glow(ctx, w.x, w.y, 170, '#f0a24a', 0.2 * lk);
       ctx.fillStyle = rgba('#ffe9a8', Math.min(1, 0.95 * f.lit));
       ctx.fillRect(w.x - 14, w.y - 15, 28, 30);
       glow(ctx, w.x, w.y, 44, '#fff3c4', 0.9 * lk);
@@ -698,7 +696,7 @@ class Firefly extends Actor {
     this.steady = 0;
     this.amp = { x: 46, y: 24 };
     this.tail = [];
-    if (!o.far) this.hit = { r: 46 };
+    if (!o.far) this.hit = { r: 42 };
   }
 
   get free() {
@@ -711,7 +709,7 @@ class Firefly extends Actor {
     const t = s.ting;
     switch (this.mode) {
       case 'lantern':
-        return { x: LANTERN.win.x + this.k1 * 44, y: LANTERN.win.y - 34 + this.k2 * 40, ax: 74, ay: 44, pull: 0.9 };
+        return { x: LANTERN.win.x + this.k1 * 70, y: LANTERN.win.y - 150 + this.k2 * 36, ax: 80, ay: 30, pull: 0.9 };
       case 'follow': {
         const n = this.slot ?? 0;
         return { x: t.x - t.dir * (36 + n * 30) + this.k1 * 12, y: t.y - (150 + (n % 2) * 44 + this.k2 * 14) * t.s, ax: 20, ay: 13, pull: 2.2 };
@@ -721,7 +719,7 @@ class Firefly extends Actor {
       default: {
         // a light resting in the water draws those who live near it
         const p = f.rest;
-        if (p && this.hit && Math.hypot(this.home.x - p.x, this.home.y - p.y) < 560) return { x: p.x + this.k1 * 96, y: p.y - 78 - this.k2 * 34, ax: 34, ay: 18, pull: 0.7 };
+        if (p && this.hit && Math.hypot(this.home.x - p.x, this.home.y - p.y) < 560) return { x: p.x + this.k1 * 110, y: p.y - 132 - this.k2 * 26, ax: 34, ay: 16, pull: 0.7 };
         return { x: this.home.x, y: this.home.y, ax: 50, ay: 26, pull: 0.6 };
       }
     }
@@ -747,6 +745,7 @@ class Firefly extends Actor {
   update(dt, s) {
     this.age += dt;
     this.flash = Math.max(0, this.flash - dt * 1.2);
+    this.enabled = this.mode === 'drift'; // only those at large can be caught: the others are busy, and in the way of nothing
     if (this.mode === 'inBowl' || this.mode === 'inLantern') return;
     if (this.mode !== 'script') {
       const a = this.aim(s);
@@ -1348,7 +1347,7 @@ async function lower(s) {
   s.stinger('wonder');
   s.sfx('shimmer', { dur: 6, n: 40 });
   f.enso.pulse(1.5);
-  s.tween(s.tint, { alpha: NIGHT.alpha - 0.1 }, 2.6, ease.out);
+  s.tween(s.tint, { alpha: NIGHT.alpha - 0.03 }, 2.6, ease.out);
   for (const p of SPOTS) s.ripple(p.x, p.y, { r0: 5, r1: p.rx * 0.85, squash: 0.25, dur: 1.8, color: PAL.goldPale, width: 1.6, light: true });
   s.ripple(m.x, m.y, { r0: 10, r1: m.rx, squash: m.ry / m.rx, dur: 1.6, color: PAL.goldPale, width: 2, light: true });
   well.mood = 'happy';
@@ -1519,18 +1518,6 @@ async function goHome(s) {
     s.think({ x: 232, y: 470 }, ['zzz'], { up: 70, dur: 1.8 });
     return;
   }
-  if (!f.lit) {
-    // the lantern is still asking
-    if (!(await s.approach('under'))) return;
-    await s.cut(async () => {
-      t.face(LANTERN.x);
-      t.lookAt(LANTERN.x, LANTERN.y - 200);
-      await t.emote('think');
-      await s.think(t, ['waters:fly', 'arrow', 'waters:lantern'], { dur: 2.8 });
-      t.lookAt(null);
-    });
-    return;
-  }
   if (!(await s.approach('under'))) return;
   await s.cut(async () => {
     // set down whatever is not coming in
@@ -1635,8 +1622,38 @@ export default {
     // the snail, where it stopped, at the end of its trail
     const snail = s.add(new GARDEN.Snail(s));
     f.snail = snail;
-    for (let x = 0; x <= 204; x += 9) snail.trail.push([GATE.x + x - 40, GATE.y + 104 + 44 * ease.io(Math.min(1, (x / 204) * 1.6)) + 2]);
     Object.assign(snail, { x: SNAIL_AT.x, y: SNAIL_AT.y, z: 800 });
+    // it has turned round to face the garden (its head would be off the edge of the picture otherwise): draw it mirrored,
+    // and its trail apart, since the trail is in the stage's coordinates
+    const drawSnail = snail.draw.bind(snail);
+    snail.draw = (ctx) => {
+      ctx.save();
+      ctx.translate(2 * snail.x, 0);
+      ctx.scale(-1, 1);
+      drawSnail(ctx);
+      ctx.restore();
+    };
+    f.trail = [];
+    for (let x = 0; x <= 204; x += 9) f.trail.push([GATE.x + x - 40, GATE.y + 104 + 44 * ease.io(Math.min(1, (x / 204) * 1.6)) + 2]);
+    s.actor({
+      name: 'trail',
+      z: 779,
+      draw(ctx) {
+        ctx.save();
+        ctx.strokeStyle = rgba('#ffffff', 0.55);
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(f.trail[0][0], f.trail[0][1]);
+        for (const p of f.trail) ctx.lineTo(p[0], p[1]);
+        ctx.stroke();
+        ctx.strokeStyle = rgba(PAL.waterPale, 0.5);
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      },
+    });
     snail.onClick = async () => {
       if (f.moons) {
         snail.shake = 0.5;
@@ -1651,8 +1668,8 @@ export default {
       // it puts its eyes out, sees that it is night (or that it is raining again), and goes back in
       const act = async () => {
         if (rain) {
-          await t.pourAt(snail.x - 60, snail.y - 190, { all: true });
-          s.burst('drop', snail.x - 40, snail.y - 190, { n: 12, spread: 40 });
+          await t.pourAt(snail.x - 150, snail.y - 80, { all: true });
+          s.burst('drop', snail.x - 140, snail.y - 80, { n: 12, spread: 40 });
           s.sfx('splash', { x: snail.x });
         }
         s.voice('snail', rain ? 'happy' : 'sleepy', { x: snail.x });
@@ -1856,6 +1873,7 @@ export default {
     }
 
     s.placeTing('out', { item: { kind: 'shard' }, dir: -1 });
+    s.game.audio?.space?.('open');
     s.ambience({ night: 0.6, frogs: 0.2, stream: 0.15 });
     s.music({ mode: 'yu', mood: 'night', density: 0.2 });
   },
@@ -1904,7 +1922,9 @@ export default {
       }
     }
     // a jackdaw knows a shining thing in its sleep
-    if (!f.moons && t.has('shard') && Math.abs(t.x - JD.x) < 150 && f.jd.eyeLeft < 0.2) f.jd.peek(1.3);
+    const shiny = !f.moons && t.has('shard') && Math.abs(t.x - JD.x) < 150;
+    if (shiny && !f.shiny) f.jd.peek(1.8);
+    f.shiny = shiny;
   },
 
   // The bowl rang. With the shard in it, it only thuds: but empty, it has its voice, and the well has not forgotten how to answer.
@@ -1943,7 +1963,7 @@ export default {
   hint(s) {
     const f = s.f;
     const t = s.ting;
-    if (f.moons) return f.lit ? ['cup', 'arrow', 'waters:home'] : t.has('firefly') ? ['waters:fly', 'arrow', 'waters:lantern'] : ['cup', 'arrow', 'waters:fly'];
+    if (f.moons) return ['cup', 'arrow', 'waters:home'];
     if (t.has('firefly')) return ['waters:fly', 'arrow', 'waters:lantern'];
     if (!f.lit) {
       if (t.has('shard')) return ['moon', 'arrow', 'waters:basin'];
