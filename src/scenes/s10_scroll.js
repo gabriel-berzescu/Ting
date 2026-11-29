@@ -1514,6 +1514,7 @@ async function wishes(s) {
   s.tween(C, { light: 0.6 }, 6, ease.io);
   await roll(s, STOP.wishes, 6.5);
   sweep(s);
+  s.music({ mode: 'yu', mood: 'void', density: 0.28 });
 
   // one at a time: the road, the roof, the tree, the stream
   for (const [th, p] of [[road, p1], [hut, hermit], [tree, p3], [stream, p4]]) {
@@ -1597,6 +1598,7 @@ async function silence(s, v) {
     s.sfx('pure', { tone: th.tone, octave: th.octave, dur: 2.2, x });
     pureRing(s, x, y, th.hit * 0.5);
   };
+  s.music({ mode: 'yu', mood: 'void', density: 0.04 });
   await s.cut(() => s.wait(2.4));
   // The faces close. A touch used to wake things. It does not now.
   for (const [th, p] of [[hill, null], [bridge, p1]]) {
@@ -2125,6 +2127,19 @@ async function friend(s) {
     await s.wait(2.6);
   });
   const daw = put(s, new Daw(U0 - 120, 400));
+  // it is not afraid of being looked at
+  daw.T = makeTarget(
+    s,
+    'jackdaw',
+    () => [daw.wx - f.cam + MID, daw.wy - 44],
+    50,
+    () => {
+      if (daw.pose !== 'perch' || daw.cawing) return;
+      daw.cawing = true;
+      dawCaw(s, daw, 1).then(() => (daw.cawing = false));
+    },
+  );
+  s.music({ mode: 'yu', mood: 'void', density: 0.15 });
   const slots = [[1086, 754], [1008, 754], [930, 754], [852, 756], [774, 756], [1047, 730], [969, 730], [891, 730], [813, 732]];
   const kinds = ['mirror', 'coin', 'key', 'spoon', 'bell', 'cog', 'bead', 'lens', 'thimble'];
   const gifts = [];
