@@ -210,6 +210,8 @@ function paintSky(g) {
   // dusk: the sky deepens upward, and a last warmth lies along the tops of the cloud
   wash(g, [[-60, -60], [1980, -60], [1980, 470], [-60, 470]], { color: PAL.indigo, alpha: 0.4, spread: 0.01, seed: 2, grain: 0.3, fade: { from: [0, -40], to: [0, 470], a0: 1, a1: 0 } });
   wash(g, [[-60, 400], [1980, 380], [1980, 640], [-60, 640]], { color: PAL.rouge, alpha: 0.26, spread: 0.03, seed: 3, grain: 0.3, fade: { from: [0, 630], to: [0, 390], a0: 1, mid: 0.5, a1: 0 } });
+  // the sky is clouded a little darker where the Circle will be, to bring it out
+  glow(g, CIRCLE.x - 30, CIRCLE.y + 20, 520, PAL.indigo, 0.34);
   // far peaks: islands
   mountain(g, { peaks: [[1140, 150, 120], [1310, 105, 120]], baseY: 640, color: PAL.indigoPale, alpha: 0.5, seed: 9, texture: 0.25, steep: 1.9 });
   mountain(g, { peaks: [[318, 270, 150], [540, 160, 120]], baseY: 660, color: PAL.indigo, alpha: 0.5, seed: 21, texture: 0.45, trees: 0.5, steep: 2 });
@@ -222,11 +224,9 @@ function paintSky(g) {
   mist(g, { x: 1350, y: 650, w: 1500, h: 110, seed: 5, alpha: 0.95, color: PAL.paperLight });
   mist(g, { x: 200, y: 720, w: 900, h: 110, seed: 6, alpha: 0.8, color: PAL.paperLight });
   mist(g, { x: 1150, y: 730, w: 1300, h: 100, seed: 8, alpha: 0.8, color: PAL.paperLight });
-  cloudLine(g, 300, 628, 520, { seed: 2, n: 4 });
-  cloudLine(g, 1130, 640, 600, { seed: 5, n: 5 });
-  cloudLine(g, 620, 700, 460, { seed: 7, n: 3, alpha: 0.5 });
-  cloudLine(g, 1420, 712, 420, { seed: 9, n: 3, alpha: 0.5 });
-  cloudLine(g, 150, 742, 400, { seed: 11, n: 3, alpha: 0.55 });
+  cloudLine(g, 250, 632, 300, { seed: 2, n: 2, alpha: 0.32 });
+  cloudLine(g, 1250, 646, 380, { seed: 5, n: 3, alpha: 0.3 });
+  cloudLine(g, 660, 706, 260, { seed: 7, n: 2, alpha: 0.36 });
 }
 
 function pedestal(g, cx, top, w, h, seed) {
@@ -380,7 +380,8 @@ function paintStair(g) {
     void foot;
   }
   // the top of it thins away
-  mist(g, { x: STAIR.x - 50, y: 420, w: 420, h: 110, seed: 12, alpha: 0.9, color: PAL.paperLight });
+  mist(g, { x: STAIR.x - 50, y: 430, w: 460, h: 120, seed: 12, alpha: 1, color: PAL.paperLight });
+  mist(g, { x: STAIR.x - 60, y: 470, w: 330, h: 80, seed: 14, alpha: 0.8, color: PAL.paperLight });
 }
 
 function paintPavilion(g) {
@@ -432,7 +433,7 @@ function paintPavilion(g) {
   solid(g, roof, '#4a4640');
   wash(g, roof, { color: PAL.ink, alpha: 0.45, spread: 0.006, seed: 13, grain: 0.7, layers: 10 });
   wash(g, [hip(-1, 0), hip(-1, 0.3), hip(-1, 0.6), hip(-1, 1), [cx, 230], [cx - 60, eaveY(cx - 60)], [cx - 250, eaveY(cx - 250)]], { color: PAL.ink, alpha: 0.35, spread: 0.03, seed: 14, grain: 0.5 });
-  wash(g, [[cx + 30, 232], hip(1, 0.8), hip(1, 0.45), [cx + 240, eaveY(cx + 240) - 12], [cx + 90, 440]], { color: PAL.inkPale, alpha: 0.22, spread: 0.08, seed: 15, grain: 0.6 });
+  wash(g, [[cx + 40, 250], hip(1, 0.7), hip(1, 0.4), [cx + 250, eaveY(cx + 250) - 30], [cx + 110, 420]], { color: PAL.inkPale, alpha: 0.13, spread: 0.3, seed: 15, grain: 0.6, layers: 30 });
   // tiles: lines falling from the top to the eave
   for (let i = -10; i <= 10; i++) {
     const x1 = cx + i * 37;
@@ -510,8 +511,8 @@ function paintNear(g) {
   mist(g, { x: 960, y: 1086, w: 2400, h: 120, seed: 4, alpha: 1, color: PAL.paperLight });
   mist(g, { x: 500, y: 1070, w: 900, h: 90, seed: 6, alpha: 0.9, color: PAL.paperLight });
   mist(g, { x: 1600, y: 1076, w: 900, h: 100, seed: 8, alpha: 0.9, color: PAL.paperLight });
-  cloudLine(g, 420, 1052, 520, { seed: 13, n: 4, alpha: 0.5, color: PAL.inkMid });
-  cloudLine(g, 1500, 1058, 560, { seed: 15, n: 4, alpha: 0.5, color: PAL.inkMid });
+  cloudLine(g, 560, 1050, 300, { seed: 13, n: 2, alpha: 0.4, color: PAL.inkMid });
+  cloudLine(g, 1420, 1058, 380, { seed: 15, n: 3, alpha: 0.4, color: PAL.inkMid });
 }
 
 /** A piece of cloud, for the sprites that hide the stair and lie along the edge. */
@@ -519,9 +520,12 @@ function paintCloud(g, w, h, seed, o = {}) {
   const R = rng(seed * 71 + 5);
   const m = Math.min(w, h);
   for (let i = 0; i < (o.n ?? 26); i++) {
-    const px = w * R.r(0.24, 0.76);
-    const py = h * R.r(0.36, 0.64);
-    const r = m * R.r(0.2, 0.32);
+    // every breath of it stays inside the sprite, thickest in the middle
+    const r = m * R.r(0.17, 0.27);
+    const kx = R.r(1.2, 1.6);
+    const ky = R.r(0.7, 0.95);
+    const px = r * kx + (w - 2 * r * kx) * (R.f() + R.f()) * 0.5;
+    const py = r * ky + (h - 2 * r * ky) * (R.f() + R.f()) * 0.5;
     const gr = g.createRadialGradient(px, py, 0, px, py, r);
     const a = o.alpha ?? 0.9;
     gr.addColorStop(0, rgba(PAL.paperLight, a));
@@ -530,15 +534,12 @@ function paintCloud(g, w, h, seed, o = {}) {
     g.fillStyle = gr;
     g.save();
     g.translate(px, py);
-    g.scale(R.r(1.2, 1.7), R.r(0.7, 0.95));
+    g.scale(kx, ky);
     g.translate(-px, -py);
     g.fillRect(px - r, py - r, r * 2, r * 2);
     g.restore();
   }
-  if (o.lines !== false) {
-    cloudLine(g, w * 0.5, h * 0.42, w * 0.5, { seed, n: 3, alpha: 0.35, color: PAL.inkMid });
-    if (h > 220) cloudLine(g, w * 0.42, h * 0.62, w * 0.4, { seed: seed + 3, n: 3, alpha: 0.28, color: PAL.inkMid });
-  }
+  if (o.lines) cloudLine(g, w * 0.5, h * 0.44, w * 0.42, { seed, n: 2, alpha: 0.3, color: PAL.inkMid });
 }
 
 // ------------------------------------------------------------------ the bell
@@ -749,7 +750,7 @@ function makeBell(s) {
 
 /** Rings in the air round the bell: the sympathy, seen. n: how many, and how far they go. */
 function humRings(s, n, big = 1) {
-  for (let i = 0; i < n * 2; i++) s.f.rings.push({ t0: s.t + i * 0.22, dur: 1.4 + n * 0.25, r1: (150 + n * 70) * big, w: 2 + n });
+  for (let i = 0; i < n * 2; i++) s.f.rings.push({ t0: s.t + i * 0.22, dur: 1.4 + n * 0.25, r1: (150 + n * 70) * big, w: 3 + n * 1.6 });
 }
 
 // ------------------------------------------------------------------ the lions
@@ -1433,21 +1434,23 @@ class Cloud extends Sprite {
 function makeClouds(s) {
   // the bank that hides the stair, the crag and the Circle
   const bank = [
-    [1790, 800, 520, 250, 3],
-    [1700, 690, 560, 300, 4],
-    [1860, 610, 520, 320, 5],
-    [1680, 520, 600, 320, 6],
-    [1840, 420, 560, 320, 7],
-    [1640, 360, 560, 320, 8],
-    [1820, 240, 600, 340, 9],
-    [1620, 190, 580, 340, 10],
-    [1760, 80, 640, 300, 11],
-    [1500, 90, 460, 260, 12],
+    [1810, 730, 580, 250, 3, 1],
+    [1910, 800, 420, 240, 13],
+    [1740, 640, 600, 300, 4],
+    [1890, 590, 560, 320, 5],
+    [1700, 520, 640, 320, 6, 1],
+    [1860, 420, 600, 320, 7],
+    [1660, 370, 640, 320, 8],
+    [1840, 250, 640, 340, 9, 1],
+    [1640, 200, 640, 340, 10],
+    [1780, 80, 700, 300, 11],
+    [1500, 100, 520, 260, 12],
+    [1930, 150, 520, 420, 14],
   ];
-  s.f.clouds = bank.map(([x, y, w, h, seed]) => s.add(new Cloud(s, { x, y, w, h, seed, n: 34 })));
+  s.f.clouds = bank.map(([x, y, w, h, seed, lines]) => s.add(new Cloud(s, { x, y, w, h, seed, lines: !!lines, n: 44 })));
   // the cloud Ting comes up out of, at the broken edge
-  s.add(new Cloud(s, { x: 96, y: 1010, w: 460, h: 300, seed: 21, z: 2000, stay: true, n: 30 }));
-  s.add(new Cloud(s, { x: 20, y: 880, w: 320, h: 260, seed: 22, z: 2001, stay: true, a0: 0.9, lines: false }));
+  s.add(new Cloud(s, { x: 96, y: 1030, w: 520, h: 300, seed: 21, z: 2000, stay: true, n: 40, lines: true }));
+  s.add(new Cloud(s, { x: 10, y: 900, w: 340, h: 280, seed: 22, z: 2001, stay: true, a0: 0.9 }));
   // touching the cloud on the stair: it shivers and closes again
   s.actor({
     name: 'bank',
@@ -1466,25 +1469,66 @@ function makeClouds(s) {
 // ------------------------------------------------------------------ the dragon's hook
 
 /**
- * LEAD: THE DRAGON GOES HERE.
+ * LEAD: THE DRAGON IS HERE, AND ONLY HERE.
  *
  * The little water dragon from the falls carries Ting up through the mist, lands with it, stays by the broken edge, and
- * will not go further up. It does not exist yet, so this function is empty and the scene plays without it.
- * Build it here and return an object with any of these (each is optional, the scene calls what is there):
+ * will not go further up. src/cast/dragon.js is another helper's and may change, so the scene never depends on it:
+ * it is imported here, at run time, and if the import or anything in it fails, addDragon() gives null and Ting simply
+ * rises out of the cloud by itself (enter() has both arrivals). Add &nodragon to the address to see that one.
  *
- *   carry(k, x, y)     every frame of the arrival: k runs 0..1 while Ting rises out of the cloud at the left edge;
- *                      (x, y) is where Ting's feet are. Draw the dragon under them.
- *   async land()       once, when Ting has hopped onto the terrace at EDGE. Settle the dragon near DRAGON_REST.
- *   async refuse()     when Ting sets off up the open stair (it has stopped at the foot and looks back):
- *                      the dragon shivers and will not follow: s.think(dragon, ['circle']). Awaited before Ting climbs.
- *
- * Ting's arrival path is in enter(): straight up at x = RISE.x from RISE.y0 to RISE.y1, then a hop to EDGE.
+ * What the scene asks of the object this returns:
+ *   async arrive()     the whole arrival: bring Ting up out of the cloud at the left and set it down on its feet at EDGE
+ *                      (walk node 'edge'), then settle near DRAGON_REST.
+ *   async refuse()     Ting has stopped at the foot of the open stair and looks back: the dragon shivers, will not
+ *                      follow, and thinks of a perfect ring. Awaited before Ting climbs.
+ *   startle()          the bell has sounded.
  */
-function addDragon(s) {
-  void s;
-  return null;
+async function addDragon(s) {
+  if (s.game.params.has('nodragon')) return null;
+  try {
+    const { Dragon } = await import('../cast/dragon.js');
+    const dr = s.add(new Dragon({ x: -60, y: 1400, s: 0.78, dir: 1, z: 1500 }));
+    dr.onClick = async () => {
+      if (dr._busy || dr.moving) return;
+      dr._busy = true;
+      await dr.happy(s);
+      dr._busy = false;
+    };
+    return {
+      actor: dr,
+      async arrive() {
+        const t = s.ting;
+        dr.place(-60, 1380, 1);
+        dr.carry(t);
+        s.sfx('whoosh', { x: 80, dur: 1.8 });
+        await dr.flyPath(s, [[20, 1200], [70, 1040], [150, 900], [290, 800]], { dur: 2.4 });
+        dr.release();
+        await t.hopTo(EDGE.x, EDGE.y, { h: 70, dur: 0.5, node: 'edge' });
+        await dr.happy(s);
+        // it stays where the cloud is: down by the broken edge
+        dr.z = 2100; // in front of the cloud it lies in
+        await dr.flyTo(s, DRAGON_REST.x + 40, DRAGON_REST.y - 90, { dur: 0.9 });
+        await dr.coil(s, { x: DRAGON_REST.x, y: DRAGON_REST.y });
+      },
+      async refuse() {
+        dr.lookAt(CIRCLE.x, CIRCLE.y);
+        await s.wait(0.5);
+        s.think(dr, ['circle'], { dur: 2.4, up: 150 });
+        await dr.shiver(s, { dur: 1.5 });
+        dr.lookAt(null);
+        await s.wait(0.5);
+      },
+      startle() {
+        dr.mood = 'surprised';
+        dr.shiver(s, { dur: 0.8 }).then(() => (dr.mood = 'calm'));
+      },
+    };
+  } catch (e) {
+    console.warn('[ting] terrace: no dragon, Ting comes up alone:', e);
+    return null;
+  }
 }
-const DRAGON_REST = { x: 136, y: 936 };
+const DRAGON_REST = { x: 150, y: 1000 };
 const RISE = { x: 96, y0: 1190, y1: 985 };
 
 // ------------------------------------------------------------------ what the bell does
@@ -1582,6 +1626,7 @@ async function bong(s) {
     b.wake(6);
     b.bounce(1.5);
   }
+  if (s.f.dragon) s.f.dragon.startle();
   // the jackdaw has had enough of this roof
   const jd = s.f.jackdaw;
   (async () => {
@@ -1634,7 +1679,7 @@ export default {
     paintNear(P.near);
   },
 
-  setup(s) {
+  async setup(s) {
     Object.assign(s.f, { basin: 0, drool: 0, drooling: false, sym: 0, part: 0, open: false, playing: false, growled: false, rings: [] });
 
     s.setWalk({
@@ -1726,9 +1771,16 @@ export default {
         if (!(await s.approach('foot'))) return;
         const ok = await s.cut(async () => {
           const t = s.ting;
-          if (s.f.dragon && s.f.dragon.refuse) {
+          if (s.f.dragon) {
             t.face(DRAGON_REST.x);
-            await s.f.dragon.refuse();
+            t.lookAt(DRAGON_REST.x, DRAGON_REST.y - 60);
+            try {
+              await s.f.dragon.refuse();
+            } catch (e) {
+              console.warn('[ting] terrace: dragon:', e);
+            }
+            await t.emote('sad');
+            t.lookAt(null);
           }
           t.face(CIRCLE.x);
           return true;
@@ -1755,9 +1807,8 @@ export default {
     };
     s.f.jackdaw = jd;
 
-    s.f.dragon = addDragon(s);
-
     s.placeTing('edge', { item: null });
+    s.f.dragon = await addDragon(s);
     s.ambience({ heights: 0.5, wind: 0.2 });
     s.music({ mode: 'jue', mood: 'dusk', density: 0.2 });
   },
@@ -1765,25 +1816,39 @@ export default {
   async enter(s) {
     // up out of the cloud at the broken edge
     const t = s.ting;
-    const d = s.f.dragon;
     t.dir = 1;
     t.x = RISE.x;
     t.y = RISE.y0;
     t.s = 1;
     await s.wait(0.5);
-    s.sfx('whoosh', { x: RISE.x, dur: 1.6 });
-    await s.run(
-      1.9,
-      (k) => {
-        t.y = RISE.y0 + (RISE.y1 - RISE.y0) * k;
-        t.x = RISE.x + Math.sin(k * 5) * 6 * (1 - k);
-        if (d && d.carry) d.carry(k, t.x, t.y);
-      },
-      ease.out,
-    );
-    await s.wait(0.25);
-    await t.hopTo(EDGE.x, EDGE.y, { h: 110, dur: 0.6, node: 'edge' });
-    if (d && d.land) await d.land();
+    let carried = false;
+    if (s.f.dragon) {
+      try {
+        await s.f.dragon.arrive();
+        carried = true;
+      } catch (e) {
+        console.warn('[ting] terrace: the dragon let go:', e);
+        if (s.f.dragon.actor) s.remove(s.f.dragon.actor);
+        s.f.dragon = null;
+        t.lean = 0;
+        t.x = RISE.x;
+        t.y = RISE.y0;
+      }
+    }
+    if (!carried) {
+      // no dragon: the bowl comes up through the cloud by itself, and hops onto the stone
+      s.sfx('whoosh', { x: RISE.x, dur: 1.6 });
+      await s.run(
+        1.9,
+        (k) => {
+          t.y = RISE.y0 + (RISE.y1 - RISE.y0) * k;
+          t.x = RISE.x + Math.sin(k * 5) * 6 * (1 - k);
+        },
+        ease.out,
+      );
+      await s.wait(0.25);
+      await t.hopTo(EDGE.x, EDGE.y, { h: 110, dur: 0.6, node: 'edge' });
+    }
     await s.wait(0.3);
     // a look round. The jackdaw is up on the roof, of course.
     await s.f.jackdaw.caw(s, 2);
@@ -1807,7 +1872,7 @@ export default {
       if (k < 0) continue;
       const e = 1 - (1 - k) * (1 - k);
       const rr = 110 + (r.r1 - 110) * e;
-      ctx.globalAlpha = (1 - k) * 0.75;
+      ctx.globalAlpha = (1 - k) * 0.9;
       ctx.strokeStyle = col;
       ctx.lineWidth = r.w * (1 - k * 0.5);
       // open rings: arcs to either side, as a sound is drawn
@@ -1824,9 +1889,9 @@ export default {
         const rr = p * 2500 - i * 300;
         if (rr <= 0) continue;
         const a = (1 - p) * (1 - i * 0.18);
-        ctx.globalAlpha = a * 0.5;
+        ctx.globalAlpha = a * 0.32;
         ctx.strokeStyle = PAL.paperLight;
-        ctx.lineWidth = 34 * (1 - p) + 4;
+        ctx.lineWidth = 30 * (1 - p) + 4;
         ctx.beginPath();
         ctx.arc(BELL.x, BELL.cy, rr, 0, TAU);
         ctx.stroke();
