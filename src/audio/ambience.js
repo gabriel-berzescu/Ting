@@ -384,11 +384,11 @@ export const SPARSE = { birds: 1, frogs: 1, jackdaws: 1 };
 /** name: [maker, RMS dBFS at level 1, send, how it is made] */
 export const LAYERS = {
   wind: [wind, -26, 0.05, 'pink noise through a wandering band near 420 Hz, in slow random gusts, left and right apart'],
-  stream: [stream, -26, 0.05, 'three burbling bands of noise (520, 1700, 2500 Hz) and a steady scatter of rising bubbles'],
+  stream: [stream, -26, 0.05, 'three burbling bands of pink noise (480, 950, 1500 Hz) and a steady scatter of rising bubbles'],
   birds: [birds, -27, 0.35, 'now and then a far bird: a bush warbler\'s held note and tumble, a dove in fours, a tit, a small trill'],
   crickets: [crickets, -36, 0.1, 'three tones near 2.5 kHz, each pulsed at ~60 Hz and gated into chirps by its own slow oscillator'],
   fire: [fire, -28, 0.03, 'a low breathing rumble, a flutter of flame, and sparks at random, mostly small'],
-  rain: [rain, -27, 0.05, 'a wide soft band of noise, a low patter, and near drops as ticks and plinks'],
+  rain: [rain, -27, 0.05, 'a wide soft band of pink noise, a low patter, and near drops as ticks and plinks'],
   falls: [falls, -27, 0.08, 'broad pink noise under 2.8 kHz left and right, a low rumble, a little spray'],
   leaves: [leaves, -30, 0.08, 'grainy high noise in long gusts; far off, bamboo culms knock and sometimes creak'],
   drips: [drips, -34, 0.6, 'three drippers, each with its own period and pitch, in a low hush'],
