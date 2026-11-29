@@ -191,7 +191,7 @@ class Glows extends Actor {
     const f = s.f;
     const t = s.t;
     // what comes down through the gap in the canopy
-    pool(ctx, SKY.x + 40, 520, 760, 0.16 + 0.2 * f.dawn);
+    pool(ctx, SKY.x + 40, 520, 760, 0.15 + 0.08 * f.dawn);
     // light climbing the far trunks (they are on the far layer, which drifts a little with the pointer)
     if (f.up > 0.01) {
       const px = s._par ? s._par[0] * 22 : 0;
@@ -203,16 +203,16 @@ class Glows extends Actor {
         for (let j = 0; j < 2; j++) {
           ctx.beginPath();
           for (let y = y0; y >= top; y -= 16) {
-            const x = farTrunkX(tr, y) + px + (noise1(y * 0.02 + j * 9, i) - 0.5) * tr[1] * 0.7;
+            const x = farTrunkX(tr, y) + px + (noise1(y * 0.006 + j * 9, i) - 0.5) * tr[1] * 0.62;
             if (y === y0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           }
-          const a = (0.2 + 0.16 * Math.sin(t * 1.4 + i + j)) * Math.min(1, f.up * 3) * (tr[1] > 60 ? 1 : 0.6);
-          ctx.strokeStyle = rgba(FOX, a * 0.35);
-          ctx.lineWidth = 7;
+          const a = (0.13 + 0.07 * Math.sin(t * 1.4 + i + j)) * Math.min(1, f.up * 3) * (tr[1] > 60 ? 1 : 0.6);
+          ctx.strokeStyle = rgba(FOX, a * 0.4);
+          ctx.lineWidth = 5;
           ctx.stroke();
           ctx.strokeStyle = rgba(PAL.paperLight, a);
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.2;
           ctx.stroke();
         }
       });
@@ -221,15 +221,15 @@ class Glows extends Actor {
     // every mushroom: a pool of its own light, in its tone's colour
     for (const m of f.singers) {
       if (!m.visible || (m.g !== undefined && m.g < 0.5)) continue;
-      const k = 0.2 + 0.75 * m.lum;
+      const k = 0.2 + 0.5 * m.lum;
       const y = m.y - m.glowY;
-      pool(ctx, m.x, y, m.glowR * (0.75 + 0.5 * m.lum), k);
+      pool(ctx, m.x, y, m.glowR * (0.75 + 0.3 * m.lum), k);
       glow(ctx, m.x, y, m.glowR * 0.7, toneLight(m.tone), 0.1 + 0.3 * m.lum);
     }
     // the cobbles, once they are themselves
-    if (f.joined && f.cobbles.visible) pool(ctx, FLAG.x, FLAG.y + 40, 170, 0.25 + 0.4 * f.dawn);
+    if (f.joined && f.cobbles.visible) pool(ctx, FLAG.x, FLAG.y + 40, 170, 0.2 + 0.25 * f.dawn);
     // the hedgehog and the owl
-    pool(ctx, f.hog.x, f.hog.y - 30, 80, 0.2 + 0.5 * f.dawn);
+    pool(ctx, f.hog.x, f.hog.y - 30, 80, 0.2 + 0.2 * f.dawn);
     if (f.owl.open > 0.3) {
       for (const dx of [-18, 18]) glow(ctx, f.owl.x + dx, f.owl.y - 58, 16, PAL.gamboge, 0.7 * f.owl.open);
       ctx.fillStyle = rgba(PAL.gamboge, f.owl.open);
@@ -269,7 +269,7 @@ class Glows extends Actor {
     // the shard in the cup of the ring
     if (f.cupK > 0.01) {
       const b = 0.85 + 0.15 * Math.sin(t * 1.6) + f.cupPulse;
-      pool(ctx, CUP.x, CUP.y - 20, 260 + 200 * f.dawn, 0.9 * f.cupK * b);
+      pool(ctx, CUP.x, CUP.y - 20, 240 + 60 * f.dawn, 0.8 * f.cupK * b);
       glow(ctx, CUP.x, CUP.y - 22, 100, PAL.goldPale, 0.55 * f.cupK * b);
       glow(ctx, CUP.x, CUP.y - 22, 24, PAL.white, 0.9 * f.cupK);
       ctx.save();
@@ -286,7 +286,7 @@ class Glows extends Actor {
       glow(ctx, c.x, c.y, 110, PAL.goldPale, 0.5 * b);
       glow(ctx, c.x, c.y, 28, PAL.white, 0.9 * b);
       drawShard(ctx, c.x + tg.dir * 1, c.y + 2, tg.s, tg.lean * tg.dir);
-    } else if (tg && tg.visible) pool(ctx, tg.x, tg.y - 50, 120, 0.25 + 0.3 * f.dawn);
+    } else if (tg && tg.visible) pool(ctx, tg.x, tg.y - 50, 120, 0.25 + 0.15 * f.dawn);
   }
 }
 /** Where each far trunk's light starts: above whatever stands in front of it. */
@@ -638,20 +638,20 @@ async function greet(s) {
     t.face(CUP.x);
     await toCup(s);
     t.lookAt(CUP.x, CUP.y - 20);
-    await s.wait(1.6); // nothing, for a moment: the circle on the forest floor is closed, with a light where the gap was
+    await s.wait(1.2); // nothing, for a moment: the circle on the forest floor is closed, with a light where the gap was
 
     // 1. the ring, whole for the first time: the note runs all the way round and comes home
     for (let k = 1; k <= 9; k++) {
       const m = f.ring[k - 1];
       m.lum0 = 0.7;
       m.sing({ stay: 200 });
-      await s.wait(0.26);
+      await s.wait(0.22);
     }
     s.sfx('ting', { tone: 'gong', octave: 1, x: CUP.x });
     f.cupPulse = 0.6;
     s.tween(f, { cupPulse: 0 }, 1.6);
     s.ripple(RING.x, RING.y, { r0: 60, r1: 260, squash: RING.ry / RING.rx, dur: 1.8, color: PAL.goldPale, width: 3, light: true });
-    await s.wait(1.3);
+    await s.wait(0.9);
 
     // 2. down, and out through every thread; each mushroom sings as the light comes to it
     const sung = new Set();
@@ -673,6 +673,7 @@ async function greet(s) {
       if (id === 'D2') f.cobbles.poke(s);
       if (id === 'K') f.mole.poke(s);
       if (id === 'T') {
+        f.atTrunk = true;
         s.tween(f, { up: 1 }, 7, ease.io); // 3. and up the far trunks, while the great trunk's stairs sing
         if (f.dragon) f.dragon.lookAt(STAIRS[2][0], STAIRS[2][1]);
       }
@@ -683,22 +684,23 @@ async function greet(s) {
       }
     };
     t.lookAt(null);
-    const wave = net.wave('R', { speed: 250 });
+    const wave = net.wave('R', { speed: 300 });
     s.tween(f, { dawn: 0.45 }, 9, ease.io);
-    await wave;
+    await s.until(() => f.atTrunk); // the stairs go on singing while the spirits gather
+    await s.wait(1.2);
     for (const m of f.singers) {
       m.lum0 = Math.max(m.lum0, 0.7);
       m.wake(200);
     }
     f.owl.wake(200);
-    await s.wait(0.8);
+    await s.wait(0.4);
 
     // 4. the spirits met on the way come, each a small light, each with its voice
     const seats = [];
     const nm = VOICES.filter((v) => v[0] !== 'jackdaw' && !(v[0] === 'dragon' && f.dragon)).length;
     for (let i = 0; i < nm; i++) {
       const a = 0.98 + ((TAU - 0.68) * i) / (nm - 1);
-      seats.push({ x: SKY.x + 10 + Math.cos(a) * 250, y: 432 + Math.sin(a) * 62 });
+      seats.push({ x: SKY.x - 76 + Math.cos(a) * 200, y: 428 + Math.sin(a) * 66 });
     }
     let seat = 0;
     f.motes = [];
@@ -712,13 +714,13 @@ async function greet(s) {
         s.voice('jackdaw', 'happy', { x: jd.x });
         await jd.caw(s, 1);
         f.elder.lookAt(null);
-        await s.wait(0.5);
+        await s.wait(0.3);
         continue;
       }
       if (kind === 'dragon' && f.dragon) {
         f.dragon.lookAt(null);
         f.dragon.say(s, 'happy');
-        await s.wait(0.7);
+        await s.wait(0.55);
         continue;
       }
       const to = seats[seat];
@@ -732,9 +734,9 @@ async function greet(s) {
         s.voice(kind, 'happy', { x: clamp(m.x, 0, 1920) });
         m.pulse = 1;
       });
-      await s.wait(0.72);
+      await s.wait(0.52);
     }
-    await s.wait(1.4);
+    await s.wait(0.9);
 
     // 5. together: one chord, the five tones, every voice
     const chord = async (dur, gap) => {
@@ -752,12 +754,13 @@ async function greet(s) {
       s.tween(f, { cupPulse: 0 }, 2);
       for (const r of [300, 620, 980]) s.ripple(RING.x, RING.y, { r0: 60, r1: r, squash: 0.2, dur: 2.4 + r / 500, color: PAL.goldPale, width: 2, light: true, alpha: 0.7 });
     };
+    await wave;
     s.stinger('wonder');
-    s.tween(s.tint, { alpha: NIGHT.alpha - 0.14 }, 4, ease.io);
-    s.tween(f, { dawn: 1 }, 4, ease.io);
+    s.tween(s.tint, { alpha: NIGHT.alpha - 0.06 }, 4, ease.io);
+    s.tween(f, { dawn: 0.7 }, 4, ease.io);
     await chord(4.5, 0.32);
     t.emote('joy');
-    await s.wait(1.6);
+    await s.wait(1.3);
 
     // 6. a thread of light grows up to the opened Circle
     t.lookAt(SKY.x, SKY.y);
@@ -770,7 +773,7 @@ async function greet(s) {
     s.sfx('shimmer', { x: CUP.x, dur: 5 });
     let step = 0;
     await s.run(
-      5,
+      4.2,
       (k) => {
         f.rise = k;
         if (k * 10 > step) {
@@ -784,7 +787,7 @@ async function greet(s) {
     enso.pulse(1);
     s.voice('circle', 'surprised', { x: SKY.x });
     s.ripple(SKY.x, SKY.y, { r0: SKY.r, r1: SKY.r + 120, dur: 1.6, color: PAL.goldPale, width: 2, light: true });
-    await s.wait(1.8);
+    await s.wait(1.3);
 
     // 7. the name. The five tones go up the thread, one by one; the Circle takes each.
     for (const tone of TONE_ORDER) {
@@ -798,9 +801,9 @@ async function greet(s) {
         enso.pulse(0.55);
         s.sfx('pure', { tone, to: 'valley', x: SKY.x, dur: 5 });
       });
-      await s.wait(0.85);
+      await s.wait(0.72);
     }
-    await s.wait(2.2);
+    await s.wait(1.9);
     // and says them back: it has a name now, and the name is a chord
     enso.pulse(1.3);
     f.said = 1;
@@ -808,15 +811,15 @@ async function greet(s) {
     s.voice('circle', 'happy', { x: SKY.x });
     for (const tone of TONE_ORDER) s.sfx('pure', { tone, to: 'valley', octave: 1, x: SKY.x, dur: 4.5, vel: 0.7 });
     s.ripple(SKY.x, SKY.y, { r0: SKY.r, r1: SKY.r + 260, dur: 2.6, color: PAL.goldPale, width: 3, light: true });
-    await s.wait(1.5);
+    await s.wait(1.2);
     await chord(5, 0);
     if (f.dragon) f.dragon.happy(s);
     if (f.jackdaw) f.jackdaw.caw(s, 2);
-    await s.wait(4.2);
+    await s.wait(3.4);
 
     // 8. it settles. The lights stay, lower. The small spirits go up the thread and home.
-    s.tween(s.tint, { alpha: NIGHT.alpha - 0.07 }, 4, ease.io);
-    s.tween(f, { dawn: 0.5, threadK: 0.45 }, 4, ease.io);
+    s.tween(s.tint, { alpha: NIGHT.alpha - 0.03 }, 4, ease.io);
+    s.tween(f, { dawn: 0.4, threadK: 0.45 }, 4, ease.io);
     f.motes.forEach((m, i) => {
       s.clock.wait(i * 0.22).then(async () => {
         s.tween(m, { x: SKY.x + (i - 4) * 16 }, 3.2, ease.io);
@@ -829,7 +832,7 @@ async function greet(s) {
     f.elder.lookAt(null);
     t.lookAt(null);
     for (const m of f.singers) m.lum0 = 0.45;
-    await s.wait(4.4);
+    await s.wait(3.6);
     // the cup gives the shard back
     f.cup.poke(s, 'happy');
     await fromCup(s);
