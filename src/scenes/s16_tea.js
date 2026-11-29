@@ -250,7 +250,8 @@ async function lastTouch(s) {
     t.z = 4500;
     s.tween(hand, { y: hand.y - 150, x: hand.x - 30 }, 3.2, ease.io);
     await s.wait(0.9);
-    // and we look down into it
+    // and we look down into it. Nothing in the room answers a touch any more: the picture is all there is.
+    for (const a of s.actors) a.enabled = false;
     s.f.hideUi = true;
     await s.tween(s.f, { close: 1 }, 2.6, ease.io);
     s.ambience({ room: 0.2 }, { fade: 3 });
@@ -266,6 +267,8 @@ async function lastTouch(s) {
     s.game.save();
     await s.wait(3.5);
     s.f.over = true;
+    // a touch anywhere, now, goes back to the beginning
+    s.actor({ name: 'again', x: 960, y: 540, z: 90000, cursor: 'none', hit: { w: 2200, h: 1300 }, onClick: () => s.game.goto('title') });
   });
 }
 
