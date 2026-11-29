@@ -20,6 +20,28 @@
         align-items: center;
         justify-content: center;
       }
+      /* held upright, a phone shows the game too small: a wordless nudge to turn it */
+      #turn {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        align-items: center;
+        justify-content: center;
+        background: #14110d;
+      }
+      #turn svg {
+        width: 34vw;
+        max-width: 180px;
+        animation: turn 3.6s ease-in-out infinite;
+      }
+      @keyframes turn {
+        0%, 25% { transform: rotate(0deg); }
+        55%, 100% { transform: rotate(-90deg); }
+      }
+      @media (orientation: portrait) and (max-width: 820px) {
+        #turn { display: flex; }
+      }
       canvas {
         display: block;
         cursor: none;
@@ -33,6 +55,12 @@
   </head>
   <body>
     <canvas id="stage" width="1920" height="1080"></canvas>
+    <div id="turn" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none" stroke="#efe5cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="20" y="6" width="24" height="52" rx="4" />
+        <path d="M38 39a8 8 0 1 0 2 6" stroke="#c9321e" />
+      </svg>
+    </div>
     <script type="module" src="src/main.js"></script>
   </body>
 </html>

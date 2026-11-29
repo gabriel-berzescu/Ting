@@ -48,6 +48,7 @@ export class Game {
   async start() {
     const q = this.params;
     try {
+      if (q.has('sound')) this.audio?.unlock?.(); // tests: run with real sound (the studio's Chrome allows it without a touch)
       if (q.has('autoplay')) {
         await this.autoplay(q.get('scene') || this.manifest.first, q.get('to'));
       } else if (q.has('scene')) {

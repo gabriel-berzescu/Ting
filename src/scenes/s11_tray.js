@@ -21,6 +21,7 @@ import { rng, TAU, clamp } from '../art/rng.js';
 import { Actor, Sprite, drawEyes } from '../engine/actor.js';
 import { ease } from '../engine/tween.js';
 import { registerIcon, miniCup } from '../engine/icons.js';
+import { Tuner } from '../engine/tune.js';
 
 const GOLD = PAL.gold;
 const PALE = PAL.goldPale;
@@ -318,6 +319,8 @@ class TrayThing extends Actor {
     this.flash = 0;
     this.hit = { r: spec.r, y: -spec.top * 0.45 };
     this.bubbleUp = spec.top + 30;
+    this.tone = spec.tone;
+    this.top = spec.top;
     this.sprite = new Sprite({ w: spec.w, h: spec.h, ax: 0.5, ay: 1, paint: spec.paint });
     this.onClick = () => this.touched();
   }
@@ -334,7 +337,7 @@ class TrayThing extends Actor {
       this.flash = 1;
       s.sfx('pure', { tone: this.spec.tone, x: this.x });
       s.puff(this.x, this.y - this.spec.top, null, { dull: true, r: 14 });
-      if (s.f.phase === 'listen') s.f.nudge = { thing: this, t: 2.4 }; // show how: the staff, for a moment
+      if (s.f.phase === 'listen') s.f.tuner.nudge(this, 2.4); // show how: the staff, for a moment
     }
   }
   /** Snap into perfection (the heavy touch), or come back (the listening). */
@@ -479,11 +482,6 @@ function thingAt(s, x, y) {
 }
 const overBowl = (x, y) => Math.hypot(x - TOP.x, y - (TOP.y - 26)) < 50;
 
-function staffY(th, i) {
-  // five lines above the thing; gong is the lowest, yu the highest
-  return th.y - th.spec.top - 70 - (i - 2) * 30;
-}
-
 async function hearTing(s) {
   if (s.f.phase !== 'two') return;
   s.f.phase = 'hearing';
@@ -528,7 +526,7 @@ async function hearTing(s) {
     await s.think({ x: 960, y: 1070 }, ['ear'], { dur: 2.6, up: 120 });
     s.music({ mode: 'zhi', mood: 'void', density: 0.2, voices: ['bowl'] });
     s.f.phase = 'listen';
-    s.f.nudge = { thing: s.f.things.find((t) => !t.alive), t: 3 };
+    s.f.tuner.nudge(s.f.things.find((t) => !t.alive), 3);
   });
 }
 
@@ -585,8 +583,17 @@ export default {
     s.f.things = THINGS.map((spec) => s.add(new TrayThing(s, spec)));
     s.f.bowl = { hop: 0, shake: 0, glow: 0, blink: 0, ask: 2.5 };
     s.f.beam = null; // { thing | 'bowl', k }
-    s.f.tune = null; // { thing, y0, i, hold }
-    s.f.nudge = null;
+    s.f.tuner = new Tuner(s, {
+      find: (x, y) => thingAt(s, x, y),
+      onWake: (th) => {
+        th.set(true);
+        s.sfx('unperfect', { x: th.x });
+        s.voice(th.spec.voice, 'wake', { x: th.x });
+        s.puff(th.x, th.y - th.spec.top, th.spec.tone);
+        s.burst('gold', th.x, th.y - th.spec.top * 0.5, { n: 14, spread: 40 });
+        if (s.f.things.every((t) => t.alive)) allAwake(s);
+      },
+    });
     s.f.wave = null;
     s.f.perfected = 0;
     s.f.clock = 0; // seconds in this scene without a perfection
@@ -623,10 +630,6 @@ export default {
     b.shake = Math.max(0, b.shake - dt * 2);
     b.blink -= dt;
     if (b.blink < -3.4) b.blink = 0.13;
-    if (s.f.nudge) {
-      s.f.nudge.t -= dt;
-      if (s.f.nudge.t <= 0 || !s.f.nudge.thing || s.f.nudge.thing.alive) s.f.nudge = null;
-    }
     if (s.f.phase === 'two' && !s.busy) {
       // the tiny bowl goes on asking
       b.ask -= dt;
@@ -656,35 +659,7 @@ export default {
         }
       }
     }
-    if (s.f.phase === 'listen') {
-      const tu = s.f.tune;
-      if (tu) {
-        if (!p.down || tu.thing.alive) s.f.tune = null;
-        else {
-          const i = clamp(2 + Math.round((tu.y0 - p.y) / 34), 0, 4);
-          if (i !== tu.i) {
-            tu.i = i;
-            tu.hold = 0;
-            s.sfx('pure', { tone: TONE_ORDER[i], x: tu.thing.x });
-          }
-          const want = TONE_ORDER.indexOf(tu.thing.spec.tone);
-          if (i === want) {
-            if (tu.hold === 0) s.note('bowl', tu.thing.spec.tone, { x: tu.thing.x });
-            tu.hold += dt;
-            if (tu.hold > 0.85) {
-              const th = tu.thing;
-              th.set(true);
-              s.f.tune = null;
-              s.sfx('unperfect', { x: th.x });
-              s.voice(th.spec.voice, 'wake', { x: th.x });
-              s.puff(th.x, th.y - th.spec.top, th.spec.tone);
-              s.burst('gold', th.x, th.y - th.spec.top * 0.5, { n: 14, spread: 40 });
-              if (s.f.things.every((t) => t.alive)) allAwake(s);
-            }
-          } else tu.hold = 0;
-        }
-      }
-    }
+    if (s.f.phase === 'listen') s.f.tuner.update(dt);
   },
 
   // press and hold: in the first phase it perfects; after the ting it listens
@@ -694,25 +669,19 @@ export default {
       const th = thingAt(s, x, y);
       if (overBowl(x, y)) s.f.beam = { thing: 'bowl', k: 0 };
       else if (th && th.alive) s.f.beam = { thing: th, k: 0 };
-    } else if (s.f.phase === 'listen') this.beginTune(s, x, y);
+    } else if (s.f.phase === 'listen') s.f.tuner.begin(x, y);
   },
   onHoldEnd(s) {
     s.f.beam = null;
-    s.f.tune = null;
+    s.f.tuner.end();
   },
-  onDrag(s, x, y) {
-    if (s.busy || s.f.phase !== 'listen' || s.f.tune) return;
+  onDrag(s) {
+    if (s.busy || s.f.phase !== 'listen' || s.f.tuner.active) return;
     const p = s.game.pointer;
-    this.beginTune(s, p.downX, p.downY);
+    s.f.tuner.begin(p.downX, p.downY);
   },
   onDragEnd(s) {
-    s.f.tune = null;
-  },
-  beginTune(s, x, y) {
-    const th = thingAt(s, x, y);
-    if (!th || th.alive) return;
-    s.f.nudge = null;
-    s.f.tune = { thing: th, y0: y, i: -1, hold: 0 };
+    s.f.tuner.end();
   },
 
   drawFront(ctx, s) {
@@ -739,56 +708,7 @@ export default {
       ctx.restore();
     }
     // the listening: five lines, the lost tone glowing on its own line, and our ring sliding to meet it
-    const tu = s.f.tune || (s.f.nudge && s.f.nudge.thing ? { thing: s.f.nudge.thing, i: 2, hold: 0, demo: true } : null);
-    if (tu && !tu.thing.alive) {
-      const th = tu.thing;
-      const want = TONE_ORDER.indexOf(th.spec.tone);
-      ctx.save();
-      for (let i = 0; i < 5; i++) {
-        const y = staffY(th, i);
-        ctx.strokeStyle = i === want ? rgba(TONES[TONE_ORDER[i]].color === PAL.indigo ? '#7fa0c8' : TONES[TONE_ORDER[i]].color, 0.9) : rgba(PALE, 0.4);
-        ctx.lineWidth = i === want ? 2 : 1;
-        ctx.beginPath();
-        ctx.moveTo(th.x - 120, y);
-        ctx.lineTo(th.x + 120, y);
-        ctx.stroke();
-      }
-      // the ghost of its tone
-      const gy = staffY(th, want);
-      const col = th.spec.tone === 'yu' ? '#7fa0c8' : TONES[th.spec.tone].color;
-      const pulse = 0.7 + 0.3 * Math.sin(t * 5);
-      glow(ctx, th.x + 70, gy, 34, col, 0.6 * pulse);
-      ctx.fillStyle = rgba(col, 0.9);
-      ctx.beginPath();
-      ctx.arc(th.x + 70, gy, 9, 0, TAU);
-      ctx.fill();
-      // our voice: a ring on the line the pointer has reached
-      const i = tu.demo ? clamp(2 + Math.round(Math.sin(t * 1.6) * 2.4), 0, 4) : Math.max(0, tu.i);
-      const ry = staffY(th, i);
-      const on = i === want;
-      const rx = th.x - 70 + (on && !tu.demo ? clamp(tu.hold / 0.85) * 140 : 0);
-      ctx.strokeStyle = rgba(PAL.white, tu.demo ? 0.5 : 0.95);
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(rx, ry, 12 + (on ? Math.sin(t * 30) * 1.5 : 0), 0.5, TAU - 0.3);
-      ctx.stroke();
-      if (tu.demo) {
-        // a small double arrow: slide
-        ctx.strokeStyle = rgba(PALE, 0.7);
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(th.x - 104, staffY(th, 4) + 4);
-        ctx.lineTo(th.x - 104, staffY(th, 0) - 4);
-        ctx.moveTo(th.x - 110, staffY(th, 4) + 12);
-        ctx.lineTo(th.x - 104, staffY(th, 4) + 2);
-        ctx.lineTo(th.x - 98, staffY(th, 4) + 12);
-        ctx.moveTo(th.x - 110, staffY(th, 0) - 12);
-        ctx.lineTo(th.x - 104, staffY(th, 0) - 2);
-        ctx.lineTo(th.x - 98, staffY(th, 0) - 12);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
+    if (s.f.phase === 'listen') s.f.tuner.draw(ctx);
     // the ripple of the other paper
     const w = s.f.wave;
     if (w) {
@@ -819,7 +739,7 @@ export default {
   hintAnchor(s) {
     if (s.f.phase === 'listen') {
       const th = s.f.things.find((t) => !t.alive);
-      if (th) return { x: th.x, y: th.y, bubbleUp: th.spec.top + staffY(th, 0) * 0 + 190 };
+      if (th) return { x: th.x, y: th.y, bubbleUp: th.spec.top + 190 };
     }
     return { x: TOP.x, y: TOP.y, bubbleUp: 70 };
   },
@@ -845,15 +765,8 @@ export default {
     },
     async (s) => {
       // press on each perfect thing, slide to its tone, rest there
-      const p = s.game.pointer;
       for (const th of s.f.things.filter((t) => !t.alive)) {
-        const y0 = th.y - th.spec.top * 0.45;
-        Object.assign(p, { x: th.x, y: y0, down: true, seen: true });
-        s.def.onHoldStart(s, th.x, y0);
-        p.y = y0 - (TONE_ORDER.indexOf(th.spec.tone) - 2) * 34;
-        await s.until(() => th.alive);
-        p.down = false;
-        s.def.onHoldEnd(s);
+        await s.f.tuner.solve(th);
         await s.wait(0.3);
       }
       await s.until(() => s.leaving);
