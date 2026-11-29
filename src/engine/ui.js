@@ -23,7 +23,7 @@ export class UI {
 
   get visible() {
     const sc = this.game.scene;
-    return !!sc && sc.def.ui !== false;
+    return !!sc && sc.def.ui !== false && !(this.game.cards && this.game.cards.active);
   }
 
   buttonPos(i) {
