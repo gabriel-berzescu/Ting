@@ -2,9 +2,10 @@
 //
 // The Circle's light, which was coming down to make the bowl whole, draws back. The bowl does not understand. It does the one
 // thing it knows: it rings. And the Circle (the player) tries to answer in the bowl's own voice, the way it learnt on the tray:
-// press on the bowl, slide to its tone. But the bowl's tone lies between the lines. It is a chipped note. The ring strains toward
-// it from the line above and the line below and cannot rest on it, and the great disc overhead trembles, and at last it gives:
-// the Circle opens. It is a ring now, brushed, with a gap, and the night sky shows through the middle of it.
+// a staff hangs over the bowl, and its tone glows there. But the bowl's tone lies between the lines. It is a chipped note.
+// Touch the line above it or the line below, or the glowing dot itself, and the ring lunges at it and cannot rest on it, and
+// the great disc overhead trembles and a hairline opens in its rim. Three tries, and it gives: the Circle opens. It is a ring
+// now, brushed, with a gap, and the night sky shows through the middle of it.
 //
 // Then the perfect garden comes back to life in a wave, and the shard, carrying a drop of the Circle's light, comes to rest in
 // the chip it came from. Not mended: a guest. The moon rides in a tea bowl.
@@ -13,44 +14,67 @@
 
 import { PAL, rgba } from '../art/palette.js';
 import { glow } from '../art/brush.js';
+import { staffGround } from '../engine/tune.js';
 import { TAU, clamp } from '../art/rng.js';
 import { ease } from '../engine/tween.js';
-import { registerIcon, miniCup } from '../engine/icons.js';
+import { registerIcon } from '../engine/icons.js';
 import { Jackdaw } from '../cast/jackdaw.js';
 import { Enso } from '../cast/enso.js';
 import { SUMMIT } from './s09_summit.js';
 
-const { CIRCLE, PLINTH, END, SHARD } = SUMMIT;
-const GIVE = 2.4; // seconds of straining before the Circle gives
+const { CIRCLE, PLINTH, SHARD } = SUMMIT;
+const GIVE = 2.4; // how much straining before the Circle gives: three touches, or about three seconds held
 const BETWEEN = 3.5; // where the bowl's note lies: between zhi (3) and yu (4)
+const GAP = 40; // px between the staff's lines
+const HALF = 170; // half its width
+const NOTE = '#9db8ff'; // the bowl's own note, as light
 
 registerIcon('reach', (c, t = 0) => {
-  // five lines, a note between two of them, and a ring that cannot settle on it
+  // five lines, a note between two of them, and a ring that goes for it
   c.strokeStyle = PAL.inkSoft;
   c.lineWidth = 1.6;
   for (let i = -2; i <= 2; i++) {
     c.beginPath();
-    c.moveTo(-26, i * 10);
-    c.lineTo(26, i * 10);
+    c.moveTo(-28, i * 10);
+    c.lineTo(28, i * 10);
     c.stroke();
   }
   c.fillStyle = PAL.cobalt;
   c.beginPath();
-  c.arc(10, -15, 4.5, 0, TAU);
+  c.arc(14, -15, 5, 0, TAU);
   c.fill();
+  const k = (t * 0.8) % 1;
   c.strokeStyle = PAL.ink;
   c.lineWidth = 3.2;
   c.beginPath();
-  c.arc(-8, Math.sin(t * 5) > 0 ? -20 : -10, 7, 0, TAU);
+  c.arc(-16 + 26 * Math.min(1, k * 1.6), -10 - 4 * Math.min(1, k * 1.6), 7, 0, TAU);
   c.stroke();
 });
 
-const lineY = (t, i) => t.y - 128 * t.s - 70 - (i - 2) * 30;
+const lineY = (t, i) => t.y - 128 * t.s - 60 - GAP * 2.2 - (i - 2) * GAP;
+const inStaff = (t, x, y) => Math.abs(x - t.x) < HALF + 24 && y > lineY(t, 4) - GAP * 0.62 && y < lineY(t, 0) + GAP * 0.62;
+const lineAt = (t, y) => clamp(Math.round(2 + (lineY(t, 2) - y) / GAP), 0, 4);
+
+/** Our ring goes to a line of the staff. On the two lines beside the bowl's note it strains toward the note. */
+function put(s, i, strain) {
+  const t = s.ting;
+  s.f.idle = 0;
+  if (i !== s.f.line) {
+    s.f.line = i;
+    s.sfx('pure', { tone: ['gong', 'shang', 'jue', 'zhi', 'yu'][i], x: t.x });
+  }
+  if (i >= 3 && strain > 0) {
+    s.f.strain += strain;
+    s.f.lunge = 1;
+    s.f.tremble = 1;
+    s.note('bowl', 'zhi', { x: t.x, soft: true });
+    if (s.f.strain >= GIVE) open(s);
+  }
+}
 
 async function open(s) {
   if (s.f.opened) return;
   s.f.opened = true;
-  s.f.reach = null;
   await s.cut(async () => {
     const t = s.ting;
     const circle = s.f.circle;
@@ -131,7 +155,7 @@ export default {
   },
 
   setup(s) {
-    Object.assign(s.f, { ready: false, opened: false, done: false, reach: null, strain: 0, beam: 1, white: 1, flash: 0, thread: 0, shardGlow: 0, demo: 0, idle: 0, lit: false });
+    Object.assign(s.f, { ready: false, opened: false, done: false, line: -1, grab: false, strain: 0, lunge: 0, tremble: 0, staff: 0, beam: 1, white: 1, flash: 0, thread: 0, shardGlow: 0, idle: 0, lit: false });
     SUMMIT.setWalk(s);
     s.walk.setOpen('courage', true);
     SUMMIT.makeStars(s);
@@ -172,9 +196,7 @@ export default {
     });
 
     s.placeTing('end', { item: null });
-    const t = s.ting;
-    t.dir = 1;
-    // a short touch on the bowl still rings it; a held one reaches for its note (see onHoldStart)
+    s.ting.dir = 1;
     s.ambience({ heights: 0.3, night: 0.2 });
     s.music({ mode: 'yu', mood: 'void', density: 0.12 });
     s.space('heights');
@@ -205,68 +227,40 @@ export default {
       await s.wait(0.07);
     }
     await s.wait(0.6);
+    // and its note hangs in the air above it, where we can try to meet it
     s.f.ready = true;
-    s.f.demo = 3.2;
+    s.tween(s.f, { staff: 1 }, 0.8, ease.out);
   },
 
   update(s, dt) {
     const t = s.ting;
     const p = s.game.pointer;
-    const r = s.f.reach;
-    if (s.f.demo > 0) s.f.demo -= dt;
+    s.f.lunge = Math.max(0, s.f.lunge - dt * 1.8);
+    s.f.tremble = Math.max(0, s.f.tremble - dt * 0.9);
     if (s.f.ready && !s.f.opened) {
-      if (r) {
-        if (!p.down) s.f.reach = null;
-        else {
-          const i = clamp(2 + Math.round((r.y0 - p.y) / 34), 0, 4);
-          if (i !== r.i) {
-            r.i = i;
-            s.sfx('pure', { tone: ['gong', 'shang', 'jue', 'zhi', 'yu'][i], x: t.x });
-          }
-          if (i >= 3) {
-            // straining toward the note between the lines
-            s.f.strain += dt;
-            if (Math.random() < dt * 6) s.note('bowl', 'zhi', { x: t.x, soft: true });
-            if (s.f.strain >= GIVE) open(s);
-          }
+      s.f.idle += dt;
+      // while the pointer is down on the staff the ring follows it; held beside the note, it goes on straining
+      if (p.down && !s.busy) {
+        if (!s.f.grab && inStaff(t, p.downX ?? p.x, p.downY ?? p.y)) s.f.grab = true;
+        if (s.f.grab) {
+          const i = lineAt(t, p.y);
+          put(s, i, i >= 3 ? dt * 0.9 : 0);
+          if (i >= 3) s.f.lunge = Math.max(s.f.lunge, 0.6);
         }
-      } else {
-        // nobody is reaching: now and then, show how
-        s.f.idle += dt;
-        if (s.f.idle > 7) {
-          s.f.idle = 0;
-          s.f.demo = 3.2;
-        }
-        s.f.strain = Math.max(0, s.f.strain - dt * 0.15);
-      }
+      } else s.f.grab = false;
       // the great disc trembles as it strains
-      const k = clamp(s.f.strain / GIVE);
-      s.f.circle.x = CIRCLE.x + (r && r.i >= 3 ? Math.sin(s.t * 47) * 2.5 * k : 0);
+      s.f.circle.x = CIRCLE.x + Math.sin(s.t * 47) * 3 * s.f.tremble;
     }
   },
 
-  onHoldStart(s, x, y) {
-    if (!s.f.ready || s.f.opened || s.busy) return;
-    if (s.ting.contains(x, y)) {
-      s.f.reach = { y0: y, i: -1 };
-      s.f.demo = 0;
-      s.f.idle = 0;
-    }
-  },
-  onHoldEnd(s) {
-    s.f.reach = null;
-  },
-  onDrag(s) {
-    if (!s.f.ready || s.f.opened || s.busy || s.f.reach) return;
-    const p = s.game.pointer;
-    if (s.ting.contains(p.downX, p.downY)) {
-      s.f.reach = { y0: p.downY, i: -1 };
-      s.f.demo = 0;
-      s.f.idle = 0;
-    }
-  },
-  onDragEnd(s) {
-    s.f.reach = null;
+  /** A touch on the staff is ours: the ring goes to that line. Beside the note, each touch is one more try. */
+  onPress(s, x, y) {
+    if (!s.f.ready || s.f.opened || s.busy) return false;
+    const t = s.ting;
+    if (!inStaff(t, x, y)) return false;
+    if (s.f.grab) return true; // the held press has already been counted, frame by frame
+    put(s, lineAt(t, y), 0.82);
+    return true;
   },
   onGround(s, x, y) {
     return SUMMIT.touchGround(s, x, y);
@@ -297,39 +291,74 @@ export default {
       ctx.restore();
     }
     // the staff over the bowl, its note between two lines, and our ring that cannot land on it
-    const r = s.f.reach;
-    const demo = !r && s.f.demo > 0 && s.f.ready && !s.f.opened;
-    if ((r || demo) && !s.f.opened) {
+    if (s.f.ready && !s.f.opened && s.f.staff > 0.01) {
       const k = clamp(s.f.strain / GIVE);
+      const gx = t.x + 96;
+      const gy = lineY(t, BETWEEN);
+      const restX = t.x - 96;
       ctx.save();
+      ctx.globalAlpha = s.f.staff;
+      staffGround(ctx, t.x - HALF - 66, lineY(t, 4) - 36, t.x + HALF + 30, lineY(t, 0) + 36);
       for (let i = 0; i < 5; i++) {
-        // dark hairlines with a pale one beside each: they must read over pale gravel and over the dark plinth alike
-        for (const [dy, col] of [[1, rgba('#10182a', 0.5)], [0, rgba(PAL.white, 0.75)]]) {
+        // a dark hairline under a pale one: the staff must read over pale gravel and over the dark plinth alike
+        for (const [dy, col, w] of [[1.5, rgba('#10182a', 0.5), 1.5], [0, rgba(PAL.white, 0.8), 1.5]]) {
           ctx.strokeStyle = col;
-          ctx.lineWidth = 1.4;
+          ctx.lineWidth = w;
           ctx.beginPath();
-          ctx.moveTo(t.x - 124, lineY(t, i) + dy);
-          ctx.lineTo(t.x + 124, lineY(t, i) + dy);
+          ctx.moveTo(t.x - HALF, lineY(t, i) + dy);
+          ctx.lineTo(t.x + HALF, lineY(t, i) + dy);
           ctx.stroke();
         }
       }
-      const gy = lineY(t, BETWEEN);
-      glow(ctx, t.x + 70, gy, 34, '#8fb0ff', 0.6 * (0.7 + 0.3 * Math.sin(tt * 5)));
-      ctx.fillStyle = '#b9ceff';
+      // the bowl's note: a dot that asks to be touched, in the bowl's own blue
+      glow(ctx, gx, gy, 40, NOTE, 0.65 * (0.7 + 0.3 * Math.sin(tt * 5)));
+      ctx.fillStyle = '#c4d4ff';
       ctx.beginPath();
-      ctx.arc(t.x + 70, gy, 8, 0, TAU);
+      ctx.arc(gx, gy, 9, 0, TAU);
       ctx.fill();
-      const i = demo ? (Math.sin(tt * 3.2) > 0 ? 4 : 3) : Math.max(0, r.i);
-      let ry = lineY(t, i);
-      if (i >= 3) ry += (gy - ry) * k * 0.85 + (demo ? 0 : Math.sin(tt * 40) * 2 * k);
-      ctx.strokeStyle = rgba(PAL.white, demo ? 0.5 : 0.95);
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(t.x - 70 + (i >= 3 ? k * 130 : 0), ry, 12, 0, TAU);
-      ctx.stroke();
+      for (let j = 0; j < 2; j++) {
+        const u = (tt * 0.7 + j * 0.5) % 1;
+        ctx.strokeStyle = rgba(NOTE, 0.75 * (1 - u));
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 12 + u * 26, 0, TAU);
+        ctx.stroke();
+      }
+      const ring = (x, y, alpha) => {
+        ctx.strokeStyle = rgba('#10182a', 0.45 * alpha);
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(x, y, 14, 0, TAU);
+        ctx.stroke();
+        ctx.strokeStyle = rgba(PAL.white, alpha);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(x, y, 14, 0, TAU);
+        ctx.stroke();
+      };
+      const i = s.f.line;
+      if (i >= 0) {
+        // beside the note it leans toward it, more the nearer the Circle is to giving, and lunges at each try
+        const lean = i >= 3 ? Math.min(0.92, k * 0.45 + s.f.lunge * 0.5) : 0;
+        const ry = lineY(t, i);
+        ring(restX + (gx - restX) * lean + (i >= 3 ? Math.sin(tt * 42) * 2.5 * s.f.tremble : 0), ry + (gy - ry) * lean, 0.95);
+      } else ring(t.x - HALF - 30, lineY(t, 2), 0.7);
+      // nobody has touched the staff for a while: a ghost of the ring shows the way, up to the note, which it cannot hold
+      if (s.f.idle > 2.5 && !s.f.grab) {
+        const u = ((s.f.idle - 2.5) % 2.8) / 2.8;
+        const fromX = i >= 0 ? restX : t.x - HALF - 30;
+        const fromY = lineY(t, i >= 0 ? i : 2);
+        const y4 = lineY(t, 4);
+        const k1 = clamp(u / 0.35);
+        const e1 = k1 * k1 * (3 - 2 * k1);
+        const k2 = Math.sin(Math.PI * clamp((u - 0.35) / 0.5)); // out toward the note, and back
+        const x = fromX + (restX - fromX) * e1 + (gx - restX) * 0.85 * k2;
+        const y = fromY + (y4 - fromY) * e1 + (gy - y4) * 0.85 * k2;
+        ring(x, y, 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.1)));
+      }
       ctx.restore();
     }
-    // the first hairline in the perfect rim, growing as it strains
+    // the first hairline in the perfect rim, growing with every try
     if (!s.f.opened && s.f.strain > 0.05) {
       const k = clamp(s.f.strain / GIVE);
       ctx.save();
@@ -377,24 +406,26 @@ export default {
     }
   },
 
+  hintAnchor(s) {
+    const t = s.ting;
+    if (s.f.ready && !s.f.opened) return { x: t.x - 330, y: lineY(t, 2) + 60, bubbleUp: 0 };
+    return t;
+  },
   hint(s) {
     if (s.f.done) return ['cup', 'arrow', 'home'];
-    if (s.f.ready && !s.f.opened) return ['hold', 'reach'];
+    if (s.f.ready && !s.f.opened) return ['reach'];
     return null;
   },
 
   solve: [
     async (s) => {
       await s.until(() => s.f.ready && !s.busy);
-      // press on the bowl, slide up toward its note, and stay
+      // touch the bowl's note, as often as it takes
       const t = s.ting;
-      const p = s.game.pointer;
-      const y0 = t.y - 60;
-      Object.assign(p, { x: t.x, y: y0, down: true, seen: true, downX: t.x, downY: y0 });
-      s.def.onHoldStart(s, t.x, y0);
-      p.y = y0 - 2 * 34;
-      await s.until(() => s.f.opened);
-      p.down = false;
+      for (let i = 0; i < 6 && !s.f.opened; i++) {
+        s.def.onPress(s, t.x + 96, lineY(t, BETWEEN));
+        await s.wait(0.7);
+      }
       await s.until(() => s.f.done);
     },
     async (s) => s.click('stair'),

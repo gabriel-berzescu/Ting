@@ -507,7 +507,8 @@ export default {
         }
         s.f.holdT += dt;
         // show how, now and then
-        if (!s.f.tuner.active && !s.f.tuner.demo && s.f.holdT > 3 && s.f.holdT % 9 < dt * 1.5 + 0.02) s.f.tuner.nudge(s.f.sleepers.find((sl) => sl.name === need[0]), 3);
+        // its staff appears by itself: there is always something on the screen to touch
+        if (!s.f.tuner.demo && s.f.holdT > 1.2) s.f.tuner.select(s.f.sleepers.find((sl) => sl.name === need[0]));
       } else if (next) {
         s.f.holdAt = -1;
         s.f.u += (SPEED * dt) / wayLength(s.f.i);
@@ -561,6 +562,9 @@ export default {
     });
   },
 
+  onPress(s, x, y) {
+    return s.f.tuner.press(x, y);
+  },
   onHoldStart(s, x, y) {
     if (!s.busy) s.f.tuner.begin(x, y);
   },
@@ -592,7 +596,7 @@ export default {
   },
   hint(s) {
     const sl = s.f.sleepers.find((x) => !x.alive && x.x - s.cam.x > 60 && x.x - s.cam.x < 1860 && x.y - s.cam.y > 100 && x.y - s.cam.y < 1040);
-    return sl ? ['hold', 'tune', 'tone:' + sl.spec.tone] : null;
+    return sl ? ['tune'] : null;
   },
 
   solve: [

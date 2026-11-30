@@ -196,11 +196,11 @@ and far below a small ring of light resting on a bowl on a shelf: the first touc
 tiny Ting at the top, still asking. Two touches: a click attends (things wiggle, wake); a press-and-hold perfects. The
 player may perfect things here (it is only thought), and each goes silent. Four things on the tray are already perfect,
 as in the world. Then from outside comes one real *ting*, an ink-black ripple across the gold. The Circle learns to
-answer a thing in its own voice: a staff of five lines, the pointer's height is the pitch, each perfected thing shows the
-ghost of its lost tone, and singing it wakes the thing. Never perfecting anything is allowed and quietly honoured.
+answer a thing in its own voice: a staff of five lines hangs over a perfected thing, the ghost of its lost tone glows on
+one line, and touching that line sings it and wakes the thing. Never perfecting anything is allowed and quietly honoured.
 
-**12. opening.** *Mine.* Back on the summit. The bowl's own note lies between the lines: to sing it the Circle must give
-up being closed. The ring opens into a brushed, incomplete circle (an ensō), the same shape as the bowl's rim seen from
+**12. opening.** *Mine.* Back on the summit. The bowl's own note lies between the lines: the ring lunges at it and cannot
+rest there, and after three tries the Circle gives up being closed. The ring opens into a brushed, incomplete circle (an ensō), the same shape as the bowl's rim seen from
 above. The summit garden un-perfects in a wave. The shard, carrying a drop of the Circle's light, comes to rest in the
 chip it came from: not mended, a guest. The moon rides in a tea bowl.
 

@@ -413,20 +413,25 @@ registerIcon('hold', (c, t = 0) => {
   c.stroke();
 });
 registerIcon('tune', (c, t = 0) => {
-  // five lines, and a ring sliding between them
+  // five lines, a glowing dot on one of them, and the ring going to touch it
   c.strokeStyle = PAL.inkSoft;
   c.lineWidth = 1.6;
   for (let i = -2; i <= 2; i++) {
     c.beginPath();
-    c.moveTo(-26, i * 10);
-    c.lineTo(26, i * 10);
+    c.moveTo(-30, i * 10);
+    c.lineTo(30, i * 10);
     c.stroke();
   }
-  const y = Math.sin(t * 2) * 20;
+  c.fillStyle = PAL.cinnabar;
+  c.beginPath();
+  c.arc(16, -10, 5.5, 0, TAU);
+  c.fill();
+  const k = Math.min(1, ((t * 0.7) % 1) * 1.5);
+  const e = k * k * (3 - 2 * k);
   c.strokeStyle = PAL.ink;
   c.lineWidth = 3.4;
   c.beginPath();
-  c.arc(0, y, 8, 0, TAU);
+  c.arc(-18 + 34 * e, 12 - 22 * e, 8, 0, TAU);
   c.stroke();
 });
 registerIcon('home', (c) => {

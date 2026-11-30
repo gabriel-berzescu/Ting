@@ -122,9 +122,12 @@ A scene wider than one screen moves the camera: `s.cam.x`, `s.cam.y` (see `s13_d
 touches are then in the scene's own coordinates; `drawBack` and `drawFront` stay in screen coordinates; `s.pointer` is the
 pointer in the scene's coordinates.
 
-The Circle's gesture of acts three and four (press on a perfected thing, slide to its lost tone on a five-line staff, rest
-there, and it wakes) is `Tuner` in `src/engine/tune.js`; its header shows the wiring. `onHoldStart(s, x, y)`, `onHoldEnd`,
-`onDrag`, `onDragEnd` on the scene object receive presses that are held or dragged.
+The Circle's gesture of acts three and four (a staff of five lines hangs over a perfected thing with its lost tone glowing
+on one line; touch that line and the thing wakes) is `Tuner` in `src/engine/tune.js`; its header shows the wiring.
+`onPress(s, x, y)` on the scene object sees every touch first, in screen coordinates, and may claim it by returning true;
+`onHoldStart(s, x, y)`, `onHoldEnd`, `onDrag`, `onDragEnd` receive presses that are held or dragged. A lesson from the
+first people who played: do not ask for a gesture that cannot be seen. The first Tuner wanted a press on the thing and a
+blind slide, and nobody found it; now everything that can be touched is drawn, pulses, and is shown by a ghost when left alone.
 
 ## The solver
 

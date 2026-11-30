@@ -308,6 +308,8 @@ export class Scene {
       // a touch during a cut scene dismisses bubbles, nothing more
       return;
     }
+    // the scene may claim the touch first (a staff floating over other things, say): onPress gets screen coordinates
+    if (this.def.onPress && this.def.onPress(this, x, y) === true) return;
     const a = this.topAt(x, y);
     this.intent++;
     const wx = x + this.cam.x;

@@ -27,38 +27,6 @@ const GOLD = PAL.gold;
 const PALE = PAL.goldPale;
 const TOP = { x: 1566, y: 392 }; // where the tiny bowl stands, at the summit of the tray
 
-registerIcon('hold', (c, t = 0) => {
-  // press, and stay
-  c.strokeStyle = PALE;
-  c.lineWidth = 3;
-  c.beginPath();
-  c.arc(0, 0, 10, 0, TAU);
-  c.stroke();
-  c.strokeStyle = PAL.ink;
-  c.lineWidth = 4;
-  c.lineCap = 'round';
-  c.beginPath();
-  c.arc(0, 0, 22, -Math.PI / 2, -Math.PI / 2 + TAU * ((t * 0.5) % 1));
-  c.stroke();
-});
-registerIcon('tune', (c, t = 0) => {
-  // five lines, and a ring sliding between them
-  c.strokeStyle = PAL.inkSoft;
-  c.lineWidth = 1.6;
-  for (let i = -2; i <= 2; i++) {
-    c.beginPath();
-    c.moveTo(-26, i * 10);
-    c.lineTo(26, i * 10);
-    c.stroke();
-  }
-  const y = Math.sin(t * 2) * 20;
-  c.strokeStyle = PAL.ink;
-  c.lineWidth = 3.4;
-  c.beginPath();
-  c.arc(0, y, 8, 0, TAU);
-  c.stroke();
-});
-
 // ------------------------------------------------------------------ drawing in gold
 
 const gs = (g, pts, w = 2.6, o = {}) => stroke(g, pts, { w, color: GOLD, alpha: 0.95, dry: 0.25, grain: 0.15, core: 0, taper: [0.08, 0.2], tip: [0.6, 0.3], ...o });
@@ -337,7 +305,7 @@ class TrayThing extends Actor {
       this.flash = 1;
       s.sfx('pure', { tone: this.spec.tone, x: this.x });
       s.puff(this.x, this.y - this.spec.top, null, { dull: true, r: 14 });
-      if (s.f.phase === 'listen') s.f.tuner.nudge(this, 2.4); // show how: the staff, for a moment
+      if (s.f.phase === 'listen') s.f.tuner.select(this); // its staff, with the ghost of its tone to touch
     }
   }
   /** Snap into perfection (the heavy touch), or come back (the listening). */
@@ -482,6 +450,21 @@ function thingAt(s, x, y) {
 }
 const overBowl = (x, y) => Math.hypot(x - TOP.x, y - (TOP.y - 26)) < 50;
 
+/** The perfect thing nearest to a point: whose turn it is next. */
+function nextSleeper(s, from) {
+  let best = null;
+  let bd = Infinity;
+  for (const th of s.f.things) {
+    if (th.alive) continue;
+    const d = Math.hypot(th.x - from.x, th.y - from.y);
+    if (d < bd) {
+      bd = d;
+      best = th;
+    }
+  }
+  return best;
+}
+
 async function hearTing(s) {
   if (s.f.phase !== 'two') return;
   s.f.phase = 'hearing';
@@ -525,7 +508,7 @@ async function hearTing(s) {
     await s.think({ x: 960, y: 1070 }, ['ear'], { dur: 2.6, up: 120 });
     s.music({ mode: 'zhi', mood: 'void', density: 0.2, voices: ['bowl'] });
     s.f.phase = 'listen';
-    s.f.tuner.nudge(s.f.things.find((t) => !t.alive), 3);
+    s.f.tuner.select(nextSleeper(s, TOP));
   });
 }
 
@@ -591,6 +574,8 @@ export default {
         s.puff(th.x, th.y - th.spec.top, th.spec.tone);
         s.burst('gold', th.x, th.y - th.spec.top * 0.5, { n: 14, spread: 40 });
         if (s.f.things.every((t) => t.alive)) allAwake(s);
+        // the next one's staff appears by itself: there is always something on the screen to touch
+        else s.wait(1.1).then(() => !s.f.tuner.demo && s.f.tuner.select(nextSleeper(s, th)));
       },
     });
     s.f.wave = null;
@@ -638,7 +623,7 @@ export default {
       }
       // sooner or later the real bowl rings, whatever the player does
       s.f.clock += dt;
-      if (s.f.clock > (s.f.perfected ? 10 : 30) && !s.f.beam) hearTing(s);
+      if (s.f.clock > (s.f.perfected ? 8 : 16) && !s.f.beam) hearTing(s);
       // the heavy touch, while it is held
       const bm = s.f.beam;
       if (bm) {
@@ -661,7 +646,11 @@ export default {
     if (s.f.phase === 'listen') s.f.tuner.update(dt);
   },
 
-  // press and hold: in the first phase it perfects; after the ting it listens
+  // after the ting, a touch on the staff is the tuner's, whatever lies under it
+  onPress(s, x, y) {
+    return s.f.phase === 'listen' && s.f.tuner.press(x, y);
+  },
+  // press and hold: in the first phase it perfects; after the ting, held on a perfect thing, it shows that thing's staff
   onHoldStart(s, x, y) {
     if (s.busy) return;
     if (s.f.phase === 'two') {
@@ -745,7 +734,7 @@ export default {
   hint(s) {
     if (s.f.phase === 'listen') {
       const th = s.f.things.find((t) => !t.alive);
-      if (th) return ['hold', 'tune', 'tone:' + th.spec.tone];
+      if (th) return ['tune'];
     }
     if (s.f.phase === 'two') return ['hold', 'q'];
     return null;

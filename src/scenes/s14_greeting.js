@@ -1007,6 +1007,10 @@ export default {
     f.tuner.draw(ctx);
   },
 
+  // a touch on the staff is the tuner's, whatever lies under it
+  onPress(s, x, y) {
+    return s.f.tuner.press(x, y);
+  },
   onHoldStart(s, x, y) {
     const f = s.f;
     if (f.tuner.begin(x, y)) return;
