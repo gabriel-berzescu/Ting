@@ -210,15 +210,25 @@ export class Jackdaw extends Actor {
       ctx.lineTo(4, 0);
       ctx.stroke();
     } else if (this.carry === 'button') {
+      // a brass button: a rim, four holes. Big enough to be read as what it is (it was first taken for a grain).
       ctx.fillStyle = PAL.gamboge;
+      ctx.strokeStyle = PAL.ink;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(2, 2, 5.5, 0, TAU);
+      ctx.arc(6, 4, 11, 0, TAU);
       ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = rgba(PAL.umber, 0.85);
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(6, 4, 7.4, 0, TAU);
+      ctx.stroke();
       ctx.fillStyle = PAL.ink;
-      ctx.beginPath();
-      ctx.arc(0.5, 1, 1, 0, TAU);
-      ctx.arc(3.5, 3, 1, 0, TAU);
-      ctx.fill();
+      for (const [hx, hy] of [[3.6, 1.6], [8.4, 1.6], [3.6, 6.4], [8.4, 6.4]]) {
+        ctx.beginPath();
+        ctx.arc(hx, hy, 1.3, 0, TAU);
+        ctx.fill();
+      }
     } else if (typeof this.carry === 'function') this.carry(ctx);
     ctx.restore();
   }

@@ -224,7 +224,7 @@ async function lastTouch(s) {
     await s.run(
       0.9,
       (k) => {
-        jd.x = 1050 + (SILL.x + 40 - 1050) * k;
+        jd.x = 1050 + (SILL.x - 30 - 1050) * k;
         jd.y = 300 + (SILL.y - 300) * k - Math.sin(Math.PI * k) * 26;
         jd.s = 0.2 + 0.62 * k;
       },
@@ -239,6 +239,8 @@ async function lastTouch(s) {
     jd.carry = null;
     s.f.button = true;
     s.sfx('tick', { x: SILL.x });
+    s.burst('glint', SILL.x - 74, SILL.y - 18, { n: 7, spread: 10 });
+    t.lookAt(SILL.x - 74, SILL.y - 18);
     await jd.hopTo(s, jd.x + 50, jd.y);
     jd.dir = -1;
     await s.wait(1.0);
@@ -725,12 +727,40 @@ export default {
     }
     // the gift on the sill
     if (s.f.button && s.f.close < 1) {
+      // a brass button, propped against the window frame so its face shows: a rim and four holes
+      const bx = SILL.x - 74;
+      const by = SILL.y - 15;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(0.25);
       ctx.fillStyle = PAL.gamboge;
       ctx.strokeStyle = PAL.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 13, 15, 0, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = rgba(PAL.umber, 0.85);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 8.6, 10, 0, 0, TAU);
+      ctx.stroke();
+      ctx.fillStyle = PAL.ink;
+      for (const [hx, hy] of [[-3, -3.4], [3, -3.4], [-3, 3.4], [3, 3.4]]) {
+        ctx.beginPath();
+        ctx.arc(hx, hy, 1.6, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+      // it catches the morning now and then
+      const tw = Math.max(0, Math.sin(s.t * 1.7));
+      ctx.strokeStyle = rgba('#ffffff', 0.9 * tw * tw);
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.ellipse(SILL.x + 62, SILL.y - 3, 9, 4.4, 0, 0, TAU);
-      ctx.fill();
+      ctx.moveTo(bx - 4 - 8, by - 9);
+      ctx.lineTo(bx - 4 + 8, by - 9);
+      ctx.moveTo(bx - 4, by - 17);
+      ctx.lineTo(bx - 4, by - 1);
       ctx.stroke();
     }
     // the last touch is asked for the way the first was
